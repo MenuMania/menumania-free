@@ -1,0 +1,6 @@
+# تنظیم حداقلی: همهٔ قانون‌های پیش‌فرض gitleaks فعال است.
+# Minimal config: all default gitleaks rules enabled.
+title = "MenuMania gitleaks config"
+
+[extend]
+useDefault = true
