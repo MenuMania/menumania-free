@@ -1,55 +1,48 @@
 # منومانیا رایگان (MenuMania Free)
 
-> **وضعیت: در حال طراحی، هنوز کدی ندارد.**
-> این مخزن فعلاً **خصوصی** است. فقط پس از بازبینی امنیتی دستی و تأیید صریح صابر عمومی می‌شود.
+> وضعیت: برنامه‌ریزی و طراحی؛ پیاده‌سازی هنوز شروع نشده است.
+> این مخزن خصوصی می‌ماند تا بازبینی امنیتی دستی کامل و مالک صریحاً انتشار عمومی را تأیید کند.
 
-**منومانیا** یک سیستم اتوماسیون کافه است: «منومانیا، اتوماسیون کافه؛ از سلام تا خداحافظی».
-**منومانیا رایگان** همان منوی آنلاین ساده است، با لوگوی منومانیا و یک بج کوچک «رایگان». برند جدا ندارد.
+منومانیا رایگان یک منوی آنلاین مستقل با هویت بصری MenuMania است؛ برای نصب توسط هر کافه روی هاست خودش.
 
-## این پروژه چیست؟
+## امکانات Self-host
 
-نسخهٔ **انفرادی و متن‌باز** منوی آنلاین برای **یک کافه**. هر کسی می‌تواند آن را دانلود کند، روی هاست خودش نصب کند و تغییر بدهد.
+- نصب در زیرشاخهٔ دامنهٔ مشتری؛ یک کافه در هر نصب
+- بدون هر نوع دیتابیس؛ ذخیره‌سازی کاملاً فایل‌محور
+- پنل مدیریت دسته‌ها، محصولات، قیمت، توضیحات، وضعیت موجودی و تصاویر
+- منوی عمومی واکنش‌گرا، فارسی و راست‌به‌چپ (RTL)
+- QR برای منو
+- یادداشت سفارش فقط به‌صورت محلی در مرورگر بازدیدکننده؛ این نسخه سفارش را به سرور ارسال نمی‌کند
+- پشتیبان‌گیری، بازیابی، خروجی/ورودی داده و به‌روزرسانی امن با امکان بازگشت
 
-- منوی دسته‌بندی‌شده، آیتم‌ها، عکس، نشان‌ها
-- یک QR برای کل منو
-- فارسی و راست‌به‌چپ (RTL)
-- خروجی و ورودی JSON
-- آپدیت امضاشده از Releaseهای گیت‌هاب (سیستم آپدیت از صفر نوشته می‌شود)
+## معماری
 
-## رابطه با لایهٔ ابری (هستهٔ باز)
+پروژه از یک Core مستقل و کاملاً بازنویسی‌شده از صفر استفاده می‌کند. قراردادهای Core امکان استفاده از دو آداپتور را می‌دهند:
+- Self-host: ذخیره‌سازی فایل‌محور و بدون دیتابیس
+- Cloud: آداپتور ذخیره‌سازی/دیتابیس مستقل در مخزن جداگانه MenuMania/menumania-free-cloud
 
-یک کد پایه، دو لایه:
+قابلیت‌های مختص Cloud مانند OTP، چندمستاجری، بررسی جواز و تیکتینگ وارد بستهٔ Self-host نمی‌شوند.
 
-| لایه | کجا | چه می‌دهد |
-|---|---|---|
-| **هستهٔ باز** (همین مخزن) | عمومی (بعداً) | منوی یک کافه، قابل نصب روی هر هاست، AGPL-3.0 |
-| **لایهٔ ابری** (`menumania-free-cloud`) | خصوصی | چندکافه‌ای، ثبت‌نام با پیامک، پنل ادمین، محدودیت‌های ضد سوءاستفاده؛ روی `free.menumania.ir` |
+## قوانین استقلال و امنیت
 
-لایهٔ ابری هسته را **بدون تغییر** برمی‌دارد و از «نقاط اتصال» (hooks) رویش سوار می‌شود. هر اصلاح هسته، اینجا انجام می‌شود. جزئیات در [docs/ARCHITECTURE-fa.md](docs/ARCHITECTURE-fa.md).
+- هیچ کد، فایل، snippet، تاریخچهٔ Git، commit، patch، dependency config یا منطق اجرایی از محصول پولی MenuMania کپی یا منتقل نمی‌شود.
+- سورس محصول پولی برای مقایسه یا مهندسی معکوس بررسی نمی‌شود. فقط مشخصات مکتوب مالک و مرجع بصری/تمی مجاز است.
+- تمام کد، تست و مستندات این پروژه از صفر نوشته می‌شود.
+- هیچ secret یا اطلاعات زیرساختی در مخزن ثبت نمی‌شود.
+- این مخزن تا بازبینی امنیتی و تأیید صریح مالک خصوصی می‌ماند.
 
-## مجوز، نام و لوگو
+## مجوز و برند
 
-- کد: **GNU AGPL-3.0** (فایل [LICENSE](LICENSE)). هر کس نسخهٔ تغییریافته را روی سرور عمومی اجرا کند، باید کد آن را هم بدهد.
-- نام و لوگوی «منومانیا» **علامت تجاری** است و جزو مجوز آزاد نیست. قوانین در [TRADEMARK.md](TRADEMARK.md).
-- لوگوی منومانیا و خط «ساخته‌شده با منومانیا / Built with MenuMania» به‌صورت پیش‌فرض نمایش داده می‌شود.
-- فورک‌ها نمی‌توانند خود را «منومانیای رسمی» معرفی کنند.
+مجوز کد و شرایط استفاده از نام/لوگوی MenuMania در فایل‌های LICENSE و TRADEMARK توضیح داده می‌شود. نام و لوگو به‌خودی‌خود تحت مجوز کد آزاد نمی‌شوند.
 
-## پشتهٔ برنامه‌ریزی‌شده
+## مشارکت و پیگیری
 
-PHP 8 + MySQL/MariaDB، با SQLite به‌عنوان گزینهٔ اختیاری برای نصب‌های کوچک. قابل اجرا روی هاست‌های اشتراکی معمول (cPanel).
-
-## کجا کار می‌کنیم؟
-
-- بورد پروژه: [منومانیا رایگان](https://github.com/orgs/MenuMania/projects/1) (پروژهٔ سازمان MenuMania)
-- ایشوها: همین مخزن، برگهٔ Issues
-- مشارکت: [CONTRIBUTING.md](CONTRIBUTING.md) — امنیت: [SECURITY.md](SECURITY.md)
+برنامهٔ کامل و تصمیم‌های الزام‌آور در [Issue مادر](https://github.com/MenuMania/menumania-free/issues/8) ثبت شده‌اند. هر مرحلهٔ توسعه باید در Issue مربوطه همراه با فایل‌های تغییرکرده، تست‌ها، نتیجه و گام بعد گزارش شود.
 
 ---
 
 ## English summary
 
-**MenuMania Free** is the planned open-source, self-hostable online menu for a **single cafe** (PHP 8, MySQL/MariaDB with optional SQLite, AGPL-3.0). It is the *open core*: a private SaaS layer (`menumania-free-cloud`, served at `free.menumania.ir`) runs this core unmodified and adds multi-tenant signup, SMS OTP, admin panel and anti-abuse limits.
+MenuMania Free is an independently written, self-hosted online menu for one cafe per installation. It runs without any database and stores data in validated files. It includes a cafe admin panel, a public RTL-friendly menu, QR support, local-only order notes, backups, restore, and a secure signed updater.
 
-**Status: design phase, no code yet.** This repository is private and will be made public only after a manual security review and the owner's explicit approval.
-
-The code is AGPL-3.0. The MenuMania name and logo are trademarks and are not licensed under the AGPL; see [TRADEMARK.md](TRADEMARK.md). A "Built with MenuMania" attribution line is planned as an additional term (pending legal review).
+The repository remains private until a manual security review and the owner's explicit approval. No code, files, Git history, patches, snippets, or implementation logic from MenuMania's paid product may be copied, inspected, or reused.
