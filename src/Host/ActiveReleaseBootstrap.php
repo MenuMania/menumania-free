@@ -188,8 +188,9 @@ final class ActiveReleaseBootstrap
             || is_link($path)
             || $real === false
             || (($stat['mode'] & 07000) !== 0)
-            || (($stat['mode'] & 0700) !== 0700)
+            || ($private && (($stat['mode'] & 0700) !== 0700))
             || ($private && (($stat['mode'] & 0077) !== 0))
+            || (!$private && (($stat['mode'] & 0500) !== 0500))
             || (!$private && (($stat['mode'] & 0022) !== 0))
             || ($expectedParent !== null && dirname($real) !== $expectedParent)
         ) {
