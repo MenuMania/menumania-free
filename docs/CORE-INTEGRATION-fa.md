@@ -21,8 +21,8 @@
 4. **Public menu publisher:** سند Guest UI از مسیر فقط‌خواندنی منتشر می‌شود؛ مهمان هیچ write endpoint ندارد.
 5. **Media ingress/delivery:** آپلود JPEG/PNG/WebP با MIME واقعی، محدودیت حجم/ابعاد، ذخیرهٔ خصوصی و ارائه فقط برای رسانهٔ ارجاع‌شده به آیتم فعال پیاده‌سازی شده است.
 6. **Retention scheduler:** دستور CLI اجرای MediaRetentionCleanup آماده است؛ پیکربندی cron روزانه توسط میزبان هنوز باقی است.
-7. **Maintenance enforcement:** بررسی maintenance marker روی همهٔ مسیرهای تغییردهنده، quiescence و منع writerهای خارج از repository هنوز باقی است.
-8. **Operations:** اتصال backup/restore منوی جاری به Core پیاده‌سازی شده است؛ Maintenance Gate روی تمام writeها enforce می‌شود. برش اولیهٔ layout نسخه‌دار Updater و preflight capability نیز افزوده شده، اما bootstrap نسخه‌دار، adapterهای migration/backup مخصوص Updater و اجرای update هنوز باقی‌اند.
+7. **Maintenance enforcement:** Maintenance Gate نسخهٔ Core روی همهٔ writeهای HTTP enforce می‌شود؛ قفل shared/exclusive درخواست‌ها و updater به یک فایل مشترک متصل است. هر writer خارج از مسیر HTTP باید همان قفل را رعایت کند.
+8. **Operations:** اتصال backup/restore منوی جاری به Core پیاده‌سازی شده است؛ layout نسخه‌دار، preflight و bootstrap پایدار نیز آماده‌اند. runtime factory اکنون trust key را به Ed25519 verifier و primitiveهای فایل‌محور Core متصل می‌کند؛ adapterهای واقعی migration/backup/schema/health و policy نهایی allowlist هنوز باقی‌اند. اجرای update/recovery همچنان غیرفعال است.
 
 ## ذخیره‌سازی فایل‌محور
 
@@ -58,18 +58,19 @@ OTP provider، tenant provisioning/isolation اجرایی، جواز و بررس
 - backup per-menu است: aggregate منو و media referenceها ذخیره می‌شوند، نه بایت تصاویر، ticketها، session یا secret. پس از restore ممکن است فایل تصویر وجود نداشته باشد؛ رفتار placeholder از Guest UI مشترک Core استفاده می‌کند.
 - Core در نسخهٔ ثابت v0.1.0 فهرست‌کردن backupها را ارائه نمی‌کند؛ catalog میزبان فقط نگاشت شناسه‌هاست و هیچ منطق backup/restore را بازنویسی نمی‌کند.
 
-### Updater — برش اولیهٔ layout
+### Updater — layout، bootstrap و runtime foundation
 - دستور `php bin/updater-preflight.php` فقط layout خصوصی `var/updater/releases`، `var/updater/staging`، `var/updater/active` و `var/updater-control` را provision/بررسی می‌کند؛ مسیر واقعی از `MENUMANIA_DATA_DIR` می‌آید و باید خارج از web root باشد.
 - `public/index.php` نقش front controller پایدار دارد: در نبود active pointer به اجرای flat فعلی ادامه می‌دهد؛ در صورت وجود pointer، آن را با Core `FileReleaseManager` اعتبارسنجی کرده و فقط `public/index.php` داخل release تغییرناپذیر را dispatch می‌کند. pointer خراب، release tree ناامن یا entrypoint نامعتبر fail-closed و HTTP 503 است.
 - درخواست‌های `/assets/*` از front controller عبور می‌کنند تا assetها از release فعال خوانده شوند؛ resolver فقط فایل‌های regular زیر `public/assets` و پسوندهای صریح CSS/JS/JSON/image/font را می‌پذیرد، traversal و symlink رد می‌شود. قبل از فعال‌سازی، assetهای flat فعلی از همان مسیر stable ارائه می‌شوند.
 - dispatch نسخه‌دار، path/base path درخواست را تغییر نمی‌دهد؛ `Request::fromGlobals()` همچنان `SCRIPT_NAME` ورودی پایدار را می‌بیند و نصب در زیرشاخه حفظ می‌شود. هیچ route update یا activation ایجاد نشده است.
 - preflight قابلیت ایجاد و جایگزینی atomic symlink را با فایل‌های موقت آزمایش و پاک‌سازی می‌کند؛ pointer فعال واقعی را نمی‌سازد یا تغییر نمی‌دهد.
-- کلید عمومی trusted از متغیر محیطی `MENUMANIA_UPDATER_PUBLIC_KEY` به‌صورت Base64 فقط از نظر شکل/طول بررسی می‌شود؛ این مرحله هنوز آن را به verifier متصل نمی‌کند.
-- اجرای update عمداً در دسترس نیست؛ bootstrap فقط release pointer موجود را resolve/dispatch می‌کند. نصب flat تا زمان activation مجاز و امن باقی می‌ماند؛ adapterهای کامل migration/backup/health و trust هنوز لازم‌اند.
+- `TrustedUpdaterPublicKey` کلید را فقط از `MENUMANIA_UPDATER_PUBLIC_KEY` می‌خواند؛ Base64 باید canonical باشد و پس از decode دقیقاً اندازهٔ کلید عمومی Ed25519 را داشته باشد. نبود کلید یا sodium باعث توقف fail-closed می‌شود؛ کلید خصوصی تولید/ذخیره نمی‌شود.
+- `UpdaterRuntimeFactory` verifier امضای Core، ZIP snapshot reader، archive validator، `FileReleaseManager`، `FileUpdaterLock`، `FileUpdaterJournal` و `FileMaintenanceGate` را با همان مسیر control میزبان ترکیب می‌کند. ساخت runtime هیچ lock، journal، marker، package snapshot یا active pointer ایجاد/تغییر نمی‌دهد.
+- این runtime عمداً `UpdaterCoordinator` را ارائه نمی‌کند؛ تا وقتی adapterهای واقعی backup/restore، data-schema، migration و health و allowlist ثابت package آماده و آزموده نشده‌اند، update/recovery نباید قابل فراخوانی باشد.
 
 ### محدودیت‌های باقی‌مانده
 - زمان‌بندی واقعی روزانه برای MediaRetentionCleanup هنوز باید توسط cron میزبان تنظیم شود.
-- enforcement کامل maintenance و updater میزبان هنوز باقی‌اند.
+- adapterهای واقعی migration/backup/schema/health، allowlist نهایی package و اتصال کنترل‌شدهٔ Coordinator هنوز باقی‌اند؛ update/recovery در دسترس نیست.
 - build artifact و تست CI، تست دستی روی هاست واقعی یا مجوز انتشار محسوب نمی‌شوند.
 
 ### رسانه و retention — وضعیت فعلی
