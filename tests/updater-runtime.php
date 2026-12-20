@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-use MenuMania\\Free\\Host\\UpdaterLayout;
-use MenuMania\\Free\\Host\\UpdaterRuntimeFactory;
-use MenuMania\\FreeCore\\Updater\\Contract\\MaintenanceGate;
-use MenuMania\\FreeCore\\Updater\\Contract\\PackageArchiveReader;
-use MenuMania\\FreeCore\\Updater\\Contract\\ReleaseManager;
-use MenuMania\\FreeCore\\Updater\\Contract\\UpdaterJournal;
-use MenuMania\\FreeCore\\Updater\\Contract\\UpdaterLock;
-use MenuMania\\FreeCore\\Updater\\Infrastructure\\Filesystem\\FileMaintenanceGate;
-use MenuMania\\FreeCore\\Updater\\Infrastructure\\Filesystem\\FileUpdaterJournal;
-use MenuMania\\FreeCore\\Updater\\Infrastructure\\Filesystem\\FileUpdaterLock;
-use MenuMania\\FreeCore\\Updater\\Infrastructure\\ZipPackageArchiveReader;
-use MenuMania\\FreeCore\\Updater\\PackageArchiveValidator;
-use MenuMania\\FreeCore\\Updater\\SignedPackageManifestVerifier;
+use MenuMania\Free\Host\UpdaterLayout;
+use MenuMania\Free\Host\UpdaterRuntimeFactory;
+use MenuMania\FreeCore\Updater\Contract\MaintenanceGate;
+use MenuMania\FreeCore\Updater\Contract\PackageArchiveReader;
+use MenuMania\FreeCore\Updater\Contract\ReleaseManager;
+use MenuMania\FreeCore\Updater\Contract\UpdaterJournal;
+use MenuMania\FreeCore\Updater\Contract\UpdaterLock;
+use MenuMania\FreeCore\Updater\Infrastructure\Filesystem\FileMaintenanceGate;
+use MenuMania\FreeCore\Updater\Infrastructure\Filesystem\FileUpdaterJournal;
+use MenuMania\FreeCore\Updater\Infrastructure\Filesystem\FileUpdaterLock;
+use MenuMania\FreeCore\Updater\Infrastructure\ZipPackageArchiveReader;
+use MenuMania\FreeCore\Updater\PackageArchiveValidator;
+use MenuMania\FreeCore\Updater\SignedPackageManifestVerifier;
 
 require dirname(__DIR__) . '/bootstrap.php';
 
