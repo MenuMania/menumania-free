@@ -6,6 +6,7 @@ use MenuMania\Free\Http\Request;
 use MenuMania\Free\Http\Response;
 use MenuMania\Free\Http\Router;
 use MenuMania\Free\Install\Installer;
+use MenuMania\Free\Security\LoginController;
 
 require dirname(__DIR__) . '/bootstrap.php';
 
@@ -60,15 +61,18 @@ try {
     $request = Request::fromGlobals();
     $installer = Installer::fromEnvironment(dirname(__DIR__), __DIR__);
     $router = new Router();
+    $loginController = new LoginController($installer->ensureDirectory());
 
     $router->add('GET', '/', static function (Request $request) use ($installer): Response {
         $basePath = htmlspecialchars($request->basePath(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $assetPath = $basePath . '/assets/app.css';
         $installed = $installer->isInstalled();
         $message = $installed
-            ? 'مدیر اولیه ساخته شده است. پنل مدیریت در مرحلهٔ بعدی توسعه اضافه می‌شود.'
+            ? 'مدیر اولیه ساخته شده است. برای مدیریت وارد شوید.'
             : 'برای آغاز نصب، مدیر اولیه را بسازید.';
-        $link = $installed ? '' : '<a class="setup-link" href="' . $basePath . '/install">شروع راه‌اندازی</a>';
+        $link = $installed
+            ? '<a class="setup-link" href="' . $basePath . '/login">ورود مدیر</a>'
+            : '<a class="setup-link" href="' . $basePath . '/install">شروع راه‌اندازی</a>';
         $html = '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8">'
             . '<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light">'
             . '<title>منومانیا | منوی آنلاین کافه</title><link rel="stylesheet" href="' . $assetPath . '">'
@@ -127,6 +131,24 @@ try {
             . '</section></main></body></html>';
 
         return new Response($html, 201);
+    });
+
+    $router->add('GET', '/login', static function (Request $request) use ($installer, $loginController): Response {
+        if (!$installer->isInstalled()) {
+            return new Response('ابتدا نصب را کامل کنید.', 404);
+        }
+        return $loginController->login($request);
+    });
+
+    $router->add('POST', '/login', static function (Request $request) use ($installer, $loginController): Response {
+        if (!$installer->isInstalled()) {
+            return new Response('ابتدا نصب را کامل کنید.', 404);
+        }
+        return $loginController->login($request);
+    });
+
+    $router->add('POST', '/logout', static function (Request $request) use ($loginController): Response {
+        return $loginController->logout($request);
     });
 
     $router->add('GET', '/health', static function (): Response {
