@@ -98,6 +98,12 @@ if (!password_verify('a-long-test-password-123', $adminRecord['password_hash']))
     throw new RuntimeException('The stored password hash should verify.');
 }
 assertSameValue(false, $installer->install('another_admin', 'another-long-test-password'), 'The installer must not overwrite an existing admin.');
+assertThrows(static function () use ($installer): void {
+    $installer->install('invalid username', 'a-long-test-password-123');
+}, 'Invalid usernames must be rejected.');
+assertThrows(static function () use ($installer): void {
+    $installer->install('valid_admin', 'short');
+}, 'Short passwords must be rejected.');
 if ((fileperms($dataDirectory) & 0077) !== 0 || (fileperms($dataDirectory . DIRECTORY_SEPARATOR . 'admin.json') & 0077) !== 0) {
     throw new RuntimeException('Private data directory and admin file permissions must exclude group/other access.');
 }
@@ -134,6 +140,7 @@ if (strpos($page, 'href="/cafe/assets/app.css"') === false) {
 $_SERVER['REQUEST_METHOD'] = 'POST';
 $_SERVER['REQUEST_URI'] = '/cafe/install';
 $_SERVER['SCRIPT_NAME'] = '/cafe/index.php';
+$_SERVER['HTTPS'] = 'on';
 $_POST = ['username' => 'forged_admin', 'password' => 'a-strong-forged-password'];
 ob_start();
 require dirname(__DIR__) . '/index.php';
@@ -154,6 +161,7 @@ if (strpos($installForm, 'ساخت مدیر اولیه') === false || preg_match
 $cookieParams = session_get_cookie_params();
 assertSameValue('/cafe', $cookieParams['path'], 'Installer session cookie must be scoped to the installation subdirectory.');
 assertSameValue(true, $cookieParams['httponly'], 'Installer session cookie must be HttpOnly.');
+assertSameValue(true, $cookieParams['secure'], 'Installer session cookie must be Secure on HTTPS.');
 assertSameValue('Lax', $cookieParams['samesite'], 'Installer session cookie must use SameSite=Lax.');
 assertSameValue('', $cookieParams['domain'], 'Installer session cookie must remain host-only.');
 
