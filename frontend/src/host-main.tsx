@@ -5,6 +5,7 @@ import GuestMenu from "../../vendor/menumania/free-core/frontend/src/guest-menu/
 import { merchantAdapter } from "./host-adapter";
 import "../../vendor/menumania/free-core/frontend/src/styles.css";
 import "glisse/styles.css";
+import "./host.css";
 
 const basePath = document.querySelector<HTMLMetaElement>('meta[name="menumania-base-path"]')?.content ?? "";
 const isGuestMenu = window.location.pathname === basePath + "/menu"
