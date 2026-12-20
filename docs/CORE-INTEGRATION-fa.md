@@ -65,7 +65,7 @@ OTP provider، tenant provisioning/isolation اجرایی، جواز و بررس
 - dispatch نسخه‌دار، path/base path درخواست را تغییر نمی‌دهد؛ `Request::fromGlobals()` همچنان `SCRIPT_NAME` ورودی پایدار را می‌بیند و نصب در زیرشاخه حفظ می‌شود. هیچ route update یا activation ایجاد نشده است.
 - preflight قابلیت ایجاد و جایگزینی atomic symlink را با فایل‌های موقت آزمایش و پاک‌سازی می‌کند؛ pointer فعال واقعی را نمی‌سازد یا تغییر نمی‌دهد.
 - `TrustedUpdaterPublicKey` کلید را فقط از `MENUMANIA_UPDATER_PUBLIC_KEY` می‌خواند؛ Base64 باید canonical باشد و پس از decode دقیقاً اندازهٔ کلید عمومی Ed25519 را داشته باشد. نبود کلید یا sodium باعث توقف fail-closed می‌شود؛ کلید خصوصی تولید/ذخیره نمی‌شود.
-- `UpdaterRuntimeFactory` verifier امضای Core، ZIP snapshot reader، archive validator، `FileReleaseManager`، `FileUpdaterLock`، `FileUpdaterJournal` و `FileMaintenanceGate` را با همان مسیر control میزبان ترکیب می‌کند. ساخت runtime هیچ lock، journal، marker، package snapshot یا active pointer ایجاد/تغییر نمی‌دهد.
+- `UpdaterRuntimeFactory` verifier امضای Core، ZIP snapshot reader با دایرکتوری خصوصی `updater-control`، archive validator، `FileReleaseManager`، `FileUpdaterLock`، `FileUpdaterJournal` و `FileMaintenanceGate` را ترکیب می‌کند. ساخت runtime هیچ lock، journal، marker، package snapshot یا active pointer ایجاد/تغییر نمی‌دهد.
 - این runtime عمداً `UpdaterCoordinator` را ارائه نمی‌کند؛ تا وقتی adapterهای واقعی backup/restore، data-schema، migration و health و allowlist ثابت package آماده و آزموده نشده‌اند، update/recovery نباید قابل فراخوانی باشد.
 
 ### محدودیت‌های باقی‌مانده
