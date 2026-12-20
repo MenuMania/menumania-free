@@ -8,6 +8,7 @@ use MenuMania\FreeCore\Application\MenuManagement;
 use MenuMania\FreeCore\Application\MenuQueries;
 use MenuMania\FreeCore\Application\MediaRetentionCleanup;
 use MenuMania\FreeCore\Infrastructure\Filesystem\FileMediaStorage;
+use MenuMania\FreeCore\Infrastructure\Filesystem\FileMenuBackupManager;
 use MenuMania\FreeCore\Contract\MenuConcurrencyException;
 use MenuMania\FreeCore\Domain\Menu;
 use MenuMania\FreeCore\Infrastructure\Filesystem\FileMenuRepository;
@@ -20,6 +21,8 @@ final class MenuServices
     private MenuManagement $management;
     private MenuQueries $queries;
     private FileMediaStorage $mediaStorage;
+    private FileMenuBackupManager $backupManager;
+    private FileMenuBackupCatalog $backupCatalog;
 
     public function __construct(string $dataDirectory)
     {
@@ -84,6 +87,25 @@ final class MenuServices
             throw new RuntimeException('The media storage directory is not safely writable.');
         }
 
+        $backupDirectory = $dataDirectory . DIRECTORY_SEPARATOR . 'backups';
+        if (is_link($backupDirectory)) {
+            throw new RuntimeException('The backup directory must not be a symbolic link.');
+        }
+        if (!is_dir($backupDirectory) && !@mkdir($backupDirectory, 0700)) {
+            throw new RuntimeException('The backup directory could not be created.');
+        }
+        $realDataDirectory = realpath($dataDirectory);
+        $realBackupDirectory = realpath($backupDirectory);
+        if (
+            $realDataDirectory === false
+            || $realBackupDirectory === false
+            || dirname($realBackupDirectory) !== $realDataDirectory
+            || !@chmod($realBackupDirectory, 0700)
+            || !is_writable($realBackupDirectory)
+        ) {
+            throw new RuntimeException('The backup directory is not safely provisioned.');
+        }
+
         $ids = new RandomIdGenerator();
         $clock = new SystemClock();
         $mediaStorage = new FileMediaStorage(
@@ -99,6 +121,8 @@ final class MenuServices
         $this->management = new MenuManagement($repository, $ids);
         $this->queries = new MenuQueries($repository);
         $this->mediaStorage = $mediaStorage;
+        $this->backupManager = new FileMenuBackupManager($repository, $ids, $realBackupDirectory);
+        $this->backupCatalog = new FileMenuBackupCatalog($realBackupDirectory);
     }
 
     public function menuId(): string
@@ -119,6 +143,16 @@ final class MenuServices
     public function mediaStorage(): FileMediaStorage
     {
         return $this->mediaStorage;
+    }
+
+    public function backupManager(): FileMenuBackupManager
+    {
+        return $this->backupManager;
+    }
+
+    public function backupCatalog(): FileMenuBackupCatalog
+    {
+        return $this->backupCatalog;
     }
 
     public function cleanupMedia(): int
