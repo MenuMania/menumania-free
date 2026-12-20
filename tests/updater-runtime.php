@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 use MenuMania\Free\Host\UpdaterLayout;
 use MenuMania\Free\Host\UpdaterRuntimeFactory;
+use MenuMania\Free\Host\SelfHostReleaseHealthChecker;
 use MenuMania\FreeCore\Updater\Contract\MaintenanceGate;
 use MenuMania\FreeCore\Updater\Contract\PackageArchiveReader;
 use MenuMania\FreeCore\Updater\Contract\ReleaseManager;
+use MenuMania\FreeCore\Updater\Contract\ReleaseHealthChecker;
 use MenuMania\FreeCore\Updater\Contract\UpdaterJournal;
 use MenuMania\FreeCore\Updater\Contract\UpdaterLock;
 use MenuMania\FreeCore\Updater\Infrastructure\Filesystem\FileMaintenanceGate;
