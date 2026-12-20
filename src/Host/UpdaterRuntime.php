@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace MenuMania\\Free\\Host;
+namespace MenuMania\Free\Host;
 
-use MenuMania\\FreeCore\\Contract\\Clock;
-use MenuMania\\FreeCore\\Updater\\Contract\\MaintenanceGate;
-use MenuMania\\FreeCore\\Updater\\Contract\\PackageArchiveReader;
-use MenuMania\\FreeCore\\Updater\\Contract\\ReleaseManager;
-use MenuMania\\FreeCore\\Updater\\Contract\\UpdaterJournal;
-use MenuMania\\FreeCore\\Updater\\Contract\\UpdaterLock;
-use MenuMania\\FreeCore\\Updater\\PackageArchiveValidator;
-use MenuMania\\FreeCore\\Updater\\SignedPackageManifestVerifier;
+use MenuMania\FreeCore\Contract\Clock;
+use MenuMania\FreeCore\Updater\Contract\MaintenanceGate;
+use MenuMania\FreeCore\Updater\Contract\PackageArchiveReader;
+use MenuMania\FreeCore\Updater\Contract\ReleaseManager;
+use MenuMania\FreeCore\Updater\Contract\UpdaterJournal;
+use MenuMania\FreeCore\Updater\Contract\UpdaterLock;
+use MenuMania\FreeCore\Updater\PackageArchiveValidator;
+use MenuMania\FreeCore\Updater\SignedPackageManifestVerifier;
 
 /**
  * Readiness-only composition of trusted Core updater primitives.
