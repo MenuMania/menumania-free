@@ -51,7 +51,7 @@ composer test
 composer lint
 ~~~
 
-CI پروژه تست PHP 8.0 تا 8.3 و typecheck/build رابط مشترک Core را اجرا می‌کند. build فرانت‌اند از سورس داخل Composer package استفاده می‌کند و خروجی آن به‌صورت artifact در CI نگه‌داری می‌شود. تست‌های خودکار جایگزین تست نصب روی هاست واقعی نیستند.
+CI پروژه تست PHP 8.0 تا 8.3 و typecheck/build رابط مشترک Core را اجرا می‌کند. وابستگی‌های فرانت‌اند با `frontend/package-lock.json` قفل شده و CI از `npm ci` استفاده می‌کند. build فرانت‌اند از سورس داخل Composer package استفاده می‌کند و خروجی آن به‌صورت artifact در CI نگه‌داری می‌شود. برای build محلی، ابتدا Composer را نصب کنید و سپس در پوشهٔ `frontend` دستورهای `npm ci` و `npm run build` را اجرا کنید. تست‌های خودکار جایگزین تست نصب روی هاست واقعی نیستند.
 
 ## امنیت و انتشار
 

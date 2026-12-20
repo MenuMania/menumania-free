@@ -57,21 +57,14 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Install frontend dependencies and generate lockfile
+      - name: Install locked frontend dependencies
         working-directory: frontend
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Typecheck and build shared Core UI
         working-directory: frontend
         run: npm run build
       - name: Verify PHP frontend manifest
         run: test -s public/assets/build/.vite/manifest.json
-      - name: Upload generated npm lockfile
-        uses: actions/upload-artifact@v4
-        with:
-          name: self-host-frontend-lockfile
-          path: frontend/package-lock.json
-          if-no-files-found: error
-          retention-days: 7
 
       - name: Upload compiled shared Core frontend
         uses: actions/upload-artifact@v4
