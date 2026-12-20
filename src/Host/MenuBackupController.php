@@ -40,6 +40,8 @@ final class MenuBackupController
                     $backups[] = [
                         'backupId' => $info->backupId(),
                         'createdAt' => $info->createdAt(),
+                        'menuId' => $info->menuId(),
+                        'checksum' => $info->checksum(),
                         'status' => 'valid',
                     ];
                 } catch (Throwable $exception) {
@@ -79,6 +81,8 @@ final class MenuBackupController
                 'backup' => [
                     'backupId' => $info->backupId(),
                     'createdAt' => $info->createdAt(),
+                    'menuId' => $info->menuId(),
+                    'checksum' => $info->checksum(),
                     'status' => 'valid',
                 ],
             ], 201);
