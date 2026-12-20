@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MenuMania\Free\Host;
 
+use RuntimeException;
 use MenuMania\FreeCore\Updater\Infrastructure\Filesystem\FileMaintenanceGate;
 use MenuMania\FreeCore\Updater\Infrastructure\Filesystem\FileUpdaterJournal;
 use MenuMania\FreeCore\Updater\Infrastructure\Filesystem\FileUpdaterLock;
