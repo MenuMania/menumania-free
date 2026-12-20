@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace MenuMania\\Free\\Host;
+namespace MenuMania\Free\Host;
 
-use MenuMania\\FreeCore\\Application\\ReadModel\\CategoryView;
-use MenuMania\\FreeCore\\Application\\ReadModel\\MenuItemView;
-use MenuMania\\FreeCore\\Application\\ReadModel\\MenuView;
+use MenuMania\FreeCore\Application\ReadModel\CategoryView;
+use MenuMania\FreeCore\Application\ReadModel\MenuItemView;
+use MenuMania\FreeCore\Application\ReadModel\MenuView;
 
 final class MenuSnapshotSerializer
 {
@@ -46,7 +46,7 @@ final class MenuSnapshotSerializer
                 $reference = $item->mediaReference();
                 $imageUrl = $reference === null ? null : $publicImageUrl($reference);
                 if ($imageUrl !== null && !is_string($imageUrl)) {
-                    throw new \\UnexpectedValueException('The public image URL resolver must return a string or null.');
+                    throw new \UnexpectedValueException('The public image URL resolver must return a string or null.');
                 }
                 $items[] = [
                     'id' => $item->id(),
