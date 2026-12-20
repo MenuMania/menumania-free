@@ -7,7 +7,7 @@
 - Core در مخزن `MenuMania/menumania-free-core` کدبیس اصلی است و Domain، Application/use cases، پنل مشترک کافه، Guest UI، قراردادها و adapterهای فایل‌محور منو/رسانه/backup را نگه می‌دارد.
 - این مخزن فقط اجزای وابسته به deployment را فراهم می‌کند: نصب و bootstrap میزبان، HTTP entrypoint و routing، هویت/نشست/احراز هویت/مجوز/CSRF، publisher و مسیر عمومی منو، media upload ingress و ارائهٔ رسانه، scheduler پاک‌سازی retention، enforcement واقعی maintenance روی تمام writeها، و اتصال backup/restore و updater به محیط نصب.
 - منطق مشترک، UI پنل و UI مهمان یا FileMenuRepository/FileMediaStorage را در این مخزن دوباره پیاده‌سازی نکن.
-- Core باید از طریق Composer و نسخه/tag ثابت مصرف شود؛ وابستگی شناور به `main` ممنوع است. تا زمانی که نخستین tag نسخه‌دار Core با تأیید مالک ایجاد نشده، اتصال Composer و کدنویسی وابسته به API آن متوقف بماند. هیچ tag، Release یا publish بدون مجوز صریح مالک ایجاد نشود.
+- Core باید از طریق Composer و نسخه/tag ثابت مصرف شود؛ وابستگی شناور به `main` ممنوع است. tag نسخه‌دار `v0.1.0` با تأیید صریح مالک ایجاد و روی commit `aae39d9ae27c9e5c1feffedc7ccbcc4a4b56095f` تأیید شده است؛ مصرف‌کننده باید نسخهٔ دقیق `0.1.0` را pin کند. هیچ tag جدید، Release یا publish بدون مجوز صریح مالک ایجاد نشود.
 - هیچ کد یا فایل Core را به این مخزن copy/vendor نکن؛ مصرف Core فقط از طریق dependency نسخه‌دار است.
 - Self-host یک کافه در هر نصب، بدون MySQL/MariaDB/SQLite یا هر دیتابیس دیگر است. Cloud-only مانند OTP provider، tenant provisioning، بررسی جواز و super-admin وارد این مخزن نمی‌شود.
 - یادداشت سفارش مهمان فقط در مرورگر می‌ماند و به Backend ارسال نمی‌شود.
