@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use MenuMania\\Free\\Http\\Request;
-use MenuMania\\Free\\Security\\AdminSession;\nuse MenuMania\\Free\\Security\\LoginController;
+use MenuMania\Free\Http\Request;
+use MenuMania\Free\Security\AdminSession;\nuse MenuMania\Free\Security\LoginController;
 
 require dirname(__DIR__) . '/bootstrap.php';
 
