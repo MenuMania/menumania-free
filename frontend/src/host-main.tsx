@@ -23,7 +23,8 @@ function HostApplication() {
     setUploadError("");
     setMediaReference("");
 
-    const formData = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const formData = new FormData(formElement);
     const file = formData.get("media");
     if (!(file instanceof File) || file.size < 1 || file.size > 5 * 1024 * 1024) {
       setUploadError("فایل باید تصویر معتبر و حداکثر ۵ مگابایت باشد.");
@@ -46,7 +47,7 @@ function HostApplication() {
       const result = await response.json() as { reference?: string };
       if (!result.reference) throw new Error("missing_reference");
       setMediaReference(result.reference);
-      (event.currentTarget as HTMLFormElement).reset();
+      formElement.reset();
     } catch {
       setUploadError("بارگذاری تصویر انجام نشد. نوع فایل و حجم آن را بررسی کنید.");
     } finally {
