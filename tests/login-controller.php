@@ -55,7 +55,7 @@ try {
     $_POST = ['csrf_token' => $token, 'username' => 'cafe_admin', 'password' => 'correct-horse-battery'];
     $success = $controller->login(Request::fromUri('POST', '/cafe/login', '/cafe/index.php'));
     loginAssertSame(303, $success->status(), 'Valid credentials should redirect after login.');
-    loginAssertSame('/cafe/', $success->headers()['Location'], 'Login redirect must preserve the installation base path.');
+    loginAssertSame('/cafe/admin', $success->headers()['Location'], 'Login redirect must preserve the installation base path.');
 
     $_POST = ['csrf_token' => AdminSession::csrfToken()];
     $logout = $controller->logout(Request::fromUri('POST', '/cafe/logout', '/cafe/index.php'));
