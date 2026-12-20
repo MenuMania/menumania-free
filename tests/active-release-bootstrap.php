@@ -54,6 +54,46 @@ file_put_contents($public . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR
 chmod($public . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'legacy.css', 0600);
 
 try {
+    $composerLoader = null;
+    $rootHostPaths = [];
+    foreach (\Composer\Autoload\ClassLoader::getRegisteredLoaders() as $candidateLoader) {
+        $prefixes = $candidateLoader->getPrefixesPsr4();
+        if (isset($prefixes['MenuMania\\Free\\'])) {
+            $composerLoader = $candidateLoader;
+            $rootHostPaths = $prefixes['MenuMania\\Free\\'];
+            break;
+        }
+    }
+    activeReleaseAssert($composerLoader instanceof \Composer\Autoload\ClassLoader, 'The root Composer loader must be available.');
+
+    $stableSource = $root . DIRECTORY_SEPARATOR . 'stable-src';
+    $releaseSource = $root . DIRECTORY_SEPARATOR . 'release-src';
+    mkdir($stableSource . DIRECTORY_SEPARATOR . 'Host', 0700, true);
+    mkdir($releaseSource . DIRECTORY_SEPARATOR . 'Host', 0700, true);
+    file_put_contents(
+        $stableSource . DIRECTORY_SEPARATOR . 'Host' . DIRECTORY_SEPARATOR . 'ActiveReleaseAutoloadProbe.php',
+        "<?php\nnamespace MenuMania\\Free\\Host;\nfinal class ActiveReleaseAutoloadProbe { public const ORIGIN = 'stable'; }\n"
+    );
+    file_put_contents(
+        $releaseSource . DIRECTORY_SEPARATOR . 'Host' . DIRECTORY_SEPARATOR . 'ActiveReleaseAutoloadProbe.php',
+        "<?php\nnamespace MenuMania\\Free\\Host;\nfinal class ActiveReleaseAutoloadProbe { public const ORIGIN = 'release'; }\n"
+    );
+
+    $composerLoader->setPsr4('MenuMania\\Free\\', []);
+    $releaseLoader = new \Composer\Autoload\ClassLoader();
+    $releaseLoader->addPsr4('MenuMania\\Free\\', $releaseSource);
+    $releaseLoader->register();
+    activeReleaseAssert(
+        class_exists('MenuMania\\Free\\Host\\ActiveReleaseAutoloadProbe'),
+        'The selected release autoloader must resolve host classes.'
+    );
+    activeReleaseAssert(
+        \MenuMania\Free\Host\ActiveReleaseAutoloadProbe::ORIGIN === 'release',
+        'The stable root autoloader must not shadow the selected release code.'
+    );
+    $releaseLoader->unregister();
+    $composerLoader->setPsr4('MenuMania\\Free\\', $rootHostPaths);
+
     activeReleaseAssert(
         ActiveReleaseBootstrap::resolve($data, $public) === null,
         'A legacy installation without updater directories must keep its flat entrypoint.'
