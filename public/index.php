@@ -16,6 +16,65 @@ use MenuMania\Free\Host\PublicMediaController;
 use MenuMania\Free\Host\MenuBackupController;
 use MenuMania\Free\Host\MaintenanceRuntime;
 
+if (!defined('MENUMANIA_ACTIVE_RELEASE_DISPATCH')) {
+    $projectRoot = dirname(__DIR__);
+    try {
+        $coreAutoload = $projectRoot . '/vendor/autoload.php';
+        if (is_file($coreAutoload) && !is_link($coreAutoload)) {
+            require_once $coreAutoload;
+        }
+
+        $releaseBootstrap = $projectRoot . '/src/Host/ActiveReleaseBootstrap.php';
+        if (!is_file($releaseBootstrap) || is_link($releaseBootstrap)) {
+            throw new RuntimeException('The stable release bootstrap is unavailable.');
+        }
+        require_once $releaseBootstrap;
+
+        $dataDirectory = \MenuMania\Free\Host\ActiveReleaseBootstrap::dataDirectoryFromEnvironment($projectRoot);
+        $activeRelease = \MenuMania\Free\Host\ActiveReleaseBootstrap::resolve($dataDirectory, __DIR__);
+
+        if (array_key_exists('__menumania_asset', $_GET)) {
+            $assetRequest = is_string($_GET['__menumania_asset']) ? $_GET['__menumania_asset'] : '';
+            $assetFile = \MenuMania\Free\Host\ActiveReleaseBootstrap::assetFile(
+                $activeRelease,
+                __DIR__,
+                $assetRequest
+            );
+            $contentType = is_string($assetFile)
+                ? \MenuMania\Free\Host\ActiveReleaseBootstrap::assetContentType($assetFile)
+                : null;
+            $contents = is_string($assetFile) && is_string($contentType)
+                ? @file_get_contents($assetFile)
+                : false;
+
+            if (!is_string($contents) || !is_string($contentType)) {
+                http_response_code(404);
+                header('Content-Type: text/plain; charset=UTF-8');
+                exit('Not Found');
+            }
+
+            http_response_code(200);
+            header('Content-Type: ' . $contentType);
+            header('Content-Length: ' . strlen($contents));
+            header('X-Content-Type-Options: nosniff');
+            header('Cache-Control: no-cache');
+            echo $contents;
+            exit;
+        }
+
+        if ($activeRelease !== null) {
+            $activeEntryPoint = \MenuMania\Free\Host\ActiveReleaseBootstrap::entryPoint($activeRelease);
+            define('MENUMANIA_ACTIVE_RELEASE_DISPATCH', true);
+            require $activeEntryPoint;
+            exit;
+        }
+    } catch (Throwable $exception) {
+        http_response_code(503);
+        header('Content-Type: text/plain; charset=UTF-8');
+        exit('Service temporarily unavailable.');
+    }
+}
+
 require dirname(__DIR__) . '/bootstrap.php';
 
 $startInstallerSession = static function (string $basePath): void {
