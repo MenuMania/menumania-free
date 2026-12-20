@@ -7,7 +7,6 @@ use MenuMania\Free\Host\MenuBackupController;
 use MenuMania\Free\Host\MenuServices;
 use MenuMania\Free\Http\Request;
 use MenuMania\Free\Security\AdminSession;
-use MenuMania\FreeCore\Infrastructure\Filesystem\FileMenuBackupException;
 
 require dirname(__DIR__) . '/bootstrap.php';
 
@@ -129,6 +128,7 @@ try {
     $_SERVER['HTTP_X_CSRF_TOKEN'] = AdminSession::csrfToken();
     backupFlowAssertSame(422, $controller->restore($restoreRequest, ['backupId' => $backupId])->status(), 'A checksum-invalid backup must be rejected.');
     backupFlowAssertSame($currentTitle, $services->queries()->getMenu($menuId)->title(), 'A corrupt backup must not change live menu data.');
+    backupFlowAssertSame(2, count($services->queries()->getMenu($menuId)->categories()), 'A corrupt backup must not replace the live aggregate.');
 
     $catalog = new FileMenuBackupCatalog($backupDirectory);
     $catalogIds = $catalog->backupIds();
