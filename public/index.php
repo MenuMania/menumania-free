@@ -9,6 +9,7 @@ use MenuMania\Free\Install\Installer;
 use MenuMania\Free\Security\LoginController;
 use MenuMania\Free\Host\MenuServices;
 use MenuMania\Free\Host\MerchantApiController;
+use MenuMania\Free\Host\PublicMenuController;
 
 require dirname(__DIR__) . '/bootstrap.php';
 
@@ -161,6 +162,14 @@ try {
 
     $router->add('POST', '/logout', static function (Request $request) use ($loginController): Response {
         return $loginController->logout($request);
+    });
+
+    $router->add('GET', '/menu.json', static function (Request $request) use ($getMenuServices): Response {
+        try {
+            return (new PublicMenuController($getMenuServices()))->document($request);
+        } catch (Throwable $exception) {
+            return new Response('Menu Unavailable', 503, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        }
     });
 
     $router->add('GET', '/api/merchant/menu', static function (Request $request) use ($getMenuServices): Response {
