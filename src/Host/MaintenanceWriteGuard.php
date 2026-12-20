@@ -39,13 +39,11 @@ final class MaintenanceWriteGuard
             if ($this->gate->isActive()) {
                 return self::maintenanceResponse();
             }
-        } catch (Throwable $exception) {
-            return self::maintenanceResponse();
-        }
 
-        try {
             $response = $handler();
             return $response instanceof Response ? $response : new Response('Internal Server Error', 500);
+        } catch (Throwable $exception) {
+            return self::maintenanceResponse();
         } finally {
             $this->quiescence->releaseRequestLock();
         }
