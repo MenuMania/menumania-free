@@ -1,0 +1,132 @@
+<?php
+
+declare(strict_types=1);
+
+use MenuMania\Free\Http\Request;
+use MenuMania\Free\Host\ActiveReleaseBootstrap;
+use MenuMania\Free\Host\UpdaterLayout;
+
+require dirname(__DIR__) . '/bootstrap.php';
+
+function activeReleaseAssert(bool $condition, string $message): void
+{
+    if (!$condition) {
+        throw new RuntimeException($message);
+    }
+}
+
+function activeReleaseRemoveTree(string $directory): void
+{
+    if (is_link($directory)) {
+        unlink($directory);
+        return;
+    }
+    if (!is_dir($directory)) {
+        if (file_exists($directory)) {
+            @chmod($directory, 0600);
+            unlink($directory);
+        }
+        return;
+    }
+
+    @chmod($directory, 0700);
+    $entries = scandir($directory);
+    if (!is_array($entries)) {
+        throw new RuntimeException('Unable to inspect test directory during cleanup.');
+    }
+    foreach ($entries as $entry) {
+        if ($entry === '.' || $entry === '..') {
+            continue;
+        }
+        activeReleaseRemoveTree($directory . DIRECTORY_SEPARATOR . $entry);
+    }
+    if (!rmdir($directory)) {
+        throw new RuntimeException('Unable to remove test directory.');
+    }
+}
+
+$root = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'menumania-active-bootstrap-' . bin2hex(random_bytes(6));
+$public = $root . DIRECTORY_SEPARATOR . 'public';
+$data = $root . DIRECTORY_SEPARATOR . 'private-data';
+mkdir($public . DIRECTORY_SEPARATOR . 'assets', 0700, true);
+mkdir($data, 0700, true);
+file_put_contents($public . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'legacy.css', 'legacy');
+chmod($public . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'legacy.css', 0600);
+
+try {
+    activeReleaseAssert(
+        ActiveReleaseBootstrap::resolve($data, $public) === null,
+        'A legacy installation without updater directories must keep its flat entrypoint.'
+    );
+
+    $legacyAsset = ActiveReleaseBootstrap::assetFile(null, $public, 'legacy.css');
+    activeReleaseAssert(is_string($legacyAsset) && file_get_contents($legacyAsset) === 'legacy', 'Legacy assets must remain available through the stable asset route.');
+    activeReleaseAssert(ActiveReleaseBootstrap::assetFile(null, $public, '../private.txt') === null, 'Asset traversal must be rejected.');
+    activeReleaseAssert(ActiveReleaseBootstrap::assetContentType('app.css') === 'text/css; charset=UTF-8', 'CSS content type must be stable.');
+    activeReleaseAssert(ActiveReleaseBootstrap::assetContentType('payload.php') === null, 'Executable assets must not be served.');
+
+    $layout = UpdaterLayout::provision($data, $public);
+    activeReleaseAssert(ActiveReleaseBootstrap::resolve($data, $public) === null, 'A provisioned layout without an active pointer must remain on the flat installation.');
+
+    $manager = $layout->releaseManager();
+    $staging = $manager->createStagingDirectory('1.0.0');
+    mkdir($staging . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'build', 0700, true);
+    file_put_contents($staging . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'index.php', '<?php echo "release";');
+    file_put_contents($staging . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'app.css', 'release-css');
+    file_put_contents($staging . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'build' . DIRECTORY_SEPARATOR . 'app.js', 'release-js');
+    $release = $manager->promoteStagingDirectory($staging, '1.0.0');
+    $manager->activate($release);
+
+    $active = ActiveReleaseBootstrap::resolve($data, $public);
+    activeReleaseAssert($active === $release, 'The stable resolver must return the canonical active release.');
+    activeReleaseAssert(
+        ActiveReleaseBootstrap::entryPoint($active) === $release . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'index.php',
+        'The active front controller must resolve inside the immutable release.'
+    );
+
+    $releaseAsset = ActiveReleaseBootstrap::assetFile($active, $public, 'build/app.js');
+    activeReleaseAssert(is_string($releaseAsset) && file_get_contents($releaseAsset) === 'release-js', 'Nested active-release assets must resolve from the selected release.');
+    activeReleaseAssert(ActiveReleaseBootstrap::assetFile($active, $public, 'missing.js') === null, 'Missing active-release assets must not fall back to stale legacy assets.');
+    activeReleaseAssert(ActiveReleaseBootstrap::assetFile($active, $public, '../legacy.css') === null, 'Active-release asset traversal must be rejected.');
+
+    $subdirectoryRequest = Request::fromUri('GET', '/cafe/menu', '/cafe/index.php');
+    activeReleaseAssert($subdirectoryRequest->basePath() === '/cafe', 'The stable front controller must preserve subdirectory request context.');
+
+    $badStaging = $manager->createStagingDirectory('2.0.0');
+    mkdir($badStaging . DIRECTORY_SEPARATOR . 'public', 0700, true);
+    file_put_contents($badStaging . DIRECTORY_SEPARATOR . 'README.txt', 'no front controller');
+    $badRelease = $manager->promoteStagingDirectory($badStaging, '2.0.0');
+    $manager->activate($badRelease);
+    $badActive = ActiveReleaseBootstrap::resolve($data, $public);
+    $rejected = false;
+    try {
+        ActiveReleaseBootstrap::entryPoint((string) $badActive);
+    } catch (RuntimeException $exception) {
+        $rejected = true;
+    }
+    activeReleaseAssert($rejected, 'An active release without a safe public front controller must fail closed.');
+
+    unlink($layout->activePointer());
+    file_put_contents($layout->activePointer(), 'not-a-symlink');
+    $rejected = false;
+    try {
+        ActiveReleaseBootstrap::resolve($data, $public);
+    } catch (Throwable $exception) {
+        $rejected = true;
+    }
+    activeReleaseAssert($rejected, 'A corrupt active pointer must fail closed instead of falling back to the flat app.');
+
+    $insidePublic = $public . DIRECTORY_SEPARATOR . 'private-data';
+    mkdir($insidePublic, 0700);
+    $rejected = false;
+    try {
+        ActiveReleaseBootstrap::resolve($insidePublic, $public);
+    } catch (RuntimeException $exception) {
+        $rejected = true;
+    }
+    activeReleaseAssert($rejected, 'Updater data nested inside the public web root must be rejected.');
+} finally {
+    activeReleaseRemoveTree($root);
+}
+
+echo "Active release bootstrap tests passed.\n";
