@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- افزودن front controller پایدار برای resolve نسخهٔ فعال با fail-closed، حفظ نصب زیرشاخه‌ای و ارائهٔ امن assetهای نسخه‌دار؛ اجرای update همچنان غیرفعال است.
+
 - افزودن layout خصوصی نسخه‌دار Updater و preflight فقط‌خواندنی برای بررسی قابلیت symlink/rename اتمیک؛ اجرای update همچنان غیرفعال است.
 
 - اتصال Maintenance Gate نسخهٔ Core به تمام درخواست‌های تغییردهندهٔ HTTP با قفل shared/exclusive برای توقف writeهای جدید و drain کردن درخواست‌های درحال اجرا؛ رفتار fail-closed و تست‌های یکپارچهٔ میزبان.
