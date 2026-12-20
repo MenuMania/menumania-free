@@ -36,3 +36,11 @@ jobs:
         run: composer lint
       - name: Run foundation tests
         run: composer test
+      - name: Export generated lockfile for reproducible commit
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/composer-lockfile' && matrix.php-version == '8.3'
+        uses: actions/upload-artifact@v4
+        with:
+          name: composer-lockfile
+          path: composer.lock
+          if-no-files-found: error
+          retention-days: 1
