@@ -46,6 +46,17 @@ try {
     updaterLayoutAssert(!file_exists($layout->activePointer()) && !is_link($layout->activePointer()), 'Capability probing must not alter the active release pointer.');
     updaterLayoutAssert($layout->releaseManager()->activeRelease() === null, 'An uninstalled release layout must report no active release.');
 
+    $invalidPointer = $layout->activePointer();
+    file_put_contents($invalidPointer, 'not-a-link');
+    $rejected = false;
+    try {
+        UpdaterLayout::provision($data, $public);
+    } catch (RuntimeException $exception) {
+        $rejected = true;
+    }
+    updaterLayoutAssert($rejected, 'A regular file at the active pointer path must be rejected.');
+    unlink($invalidPointer);
+
     $unsafeRoot = $root . DIRECTORY_SEPARATOR . 'unsafe';
     mkdir($unsafeRoot, 0700);
     $insidePublic = $public . DIRECTORY_SEPARATOR . 'private';
@@ -68,7 +79,6 @@ try {
     }
     updaterLayoutAssert($rejected, 'A symbolic-link data directory must be rejected.');
 
-    $badPointer = $layout->updaterDirectory ?? null;
 } finally {
     updaterLayoutRemoveTree($root);
 }
