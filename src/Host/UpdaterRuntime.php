@@ -8,6 +8,7 @@ use MenuMania\FreeCore\Contract\Clock;
 use MenuMania\FreeCore\Updater\Contract\MaintenanceGate;
 use MenuMania\FreeCore\Updater\Contract\PackageArchiveReader;
 use MenuMania\FreeCore\Updater\Contract\ReleaseManager;
+use MenuMania\FreeCore\Updater\Contract\ReleaseHealthChecker;
 use MenuMania\FreeCore\Updater\Contract\UpdaterJournal;
 use MenuMania\FreeCore\Updater\Contract\UpdaterLock;
 use MenuMania\FreeCore\Updater\PackageArchiveValidator;
