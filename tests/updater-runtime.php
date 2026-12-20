@@ -76,6 +76,8 @@ try {
     updaterRuntimeAssert($dependency('lock') instanceof UpdaterLock && $dependency('lock') instanceof FileUpdaterLock, 'The Core file updater lock must be wired privately.');
     updaterRuntimeAssert($dependency('maintenanceGate') instanceof MaintenanceGate && $dependency('maintenanceGate') instanceof FileMaintenanceGate, 'The Core maintenance gate must be wired privately.');
     updaterRuntimeAssert($dependency('journal') instanceof UpdaterJournal && $dependency('journal') instanceof FileUpdaterJournal, 'The Core updater journal must be wired privately.');
+    updaterRuntimeAssert($dependency('healthChecker') instanceof ReleaseHealthChecker && $dependency('healthChecker') instanceof SelfHostReleaseHealthChecker, 'The host release health checker must be wired privately.');
+    updaterRuntimeAssert($dependency('allowedPathPrefixes') === ['public/', 'src/', 'vendor/'], 'The fixed package path allowlist must be wired privately.');
 
     $manifestJson = json_encode([
         'schema_version' => 1,
