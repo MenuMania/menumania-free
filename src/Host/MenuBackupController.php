@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace MenuMania\\Free\\Host;
+namespace MenuMania\Free\Host;
 
 use InvalidArgumentException;
-use MenuMania\\Free\\Http\\Request;
-use MenuMania\\Free\\Http\\Response;
-use MenuMania\\Free\\Security\\AdminSession;
-use MenuMania\\FreeCore\\Contract\\MenuConcurrencyException;
-use MenuMania\\FreeCore\\Infrastructure\\Filesystem\\FileMenuBackupException;
+use MenuMania\Free\Http\Request;
+use MenuMania\Free\Http\Response;
+use MenuMania\Free\Security\AdminSession;
+use MenuMania\FreeCore\Contract\MenuConcurrencyException;
+use MenuMania\FreeCore\Infrastructure\Filesystem\FileMenuBackupException;
 use Throwable;
 
 final class MenuBackupController
