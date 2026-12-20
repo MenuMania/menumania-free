@@ -63,6 +63,8 @@ jobs:
       - name: Typecheck and build shared Core UI
         working-directory: frontend
         run: npm run build
+      - name: Verify PHP frontend manifest
+        run: test -s public/assets/build/.vite/manifest.json
       - name: Upload generated npm lockfile
         uses: actions/upload-artifact@v4
         with:
@@ -77,4 +79,5 @@ jobs:
           name: self-host-frontend-build
           path: public/assets/build/
           if-no-files-found: error
+          include-hidden-files: true
           retention-days: 7
