@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace MenuMania\Free\Host;
 
-use MenuMania\FreeCore\Contract\Clock;
-use MenuMania\FreeCore\Infrastructure\Filesystem\SystemClock;
 use MenuMania\FreeCore\Updater\Infrastructure\Filesystem\FileMaintenanceGate;
 use RuntimeException;
 
