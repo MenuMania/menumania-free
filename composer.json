@@ -19,7 +19,7 @@
     }
   },
   "scripts": {
-    "test": "php tests/run.php && php tests/core-integration.php && php tests/host-serializer.php && php tests/admin-authenticator.php && php tests/admin-session.php && php tests/login-rate-limiter.php",
+    "test": "php tests/run.php && php tests/core-integration.php && php tests/host-serializer.php && php tests/admin-authenticator.php && php tests/admin-session.php && php tests/login-rate-limiter.php && php tests/login-controller.php",
     "lint": "find src public tests -name '*.php' -print0 | xargs -0 -n1 php -l"
   },
   "config": {
