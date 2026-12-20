@@ -75,6 +75,8 @@ try {
     updaterRuntimeAssert(!file_exists($control . DIRECTORY_SEPARATOR . 'updater.lock'), 'Runtime construction must not create a lock file.');
     updaterRuntimeAssert(!file_exists($control . DIRECTORY_SEPARATOR . 'updater-journal.json'), 'Runtime construction must not create a journal file.');
     updaterRuntimeAssert(!file_exists($control . DIRECTORY_SEPARATOR . 'maintenance.json'), 'Runtime construction must not create a maintenance marker.');
+    $controlEntries = array_values(array_diff(scandir($control) ?: [], ['.', '..']));
+    updaterRuntimeAssert($controlEntries === [], 'Runtime construction must not create updater-control files or package snapshots.');
 
     putenv('MENUMANIA_UPDATER_PUBLIC_KEY=invalid-base64!');
     $rejected = false;
