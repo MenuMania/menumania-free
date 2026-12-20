@@ -85,7 +85,7 @@ try {
             ? 'مدیر اولیه ساخته شده است. برای مدیریت وارد شوید.'
             : 'برای آغاز نصب، مدیر اولیه را بسازید.';
         $link = $installed
-            ? '<a class="setup-link" href="' . $basePath . '/login">ورود مدیر</a>'
+            ? '<a class="setup-link" href="' . $basePath . '/menu">مشاهده منوی عمومی</a> <a class="setup-link" href="' . $basePath . '/login">ورود مدیر</a>'
             : '<a class="setup-link" href="' . $basePath . '/install">شروع راه‌اندازی</a>';
         $html = '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8">'
             . '<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light">'
