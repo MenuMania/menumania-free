@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- افزودن allowlist ثابت package برای مسیرهای `public/`، `src/` و `vendor/`، انتقال bootstrap مشترک به `src/bootstrap.php` و health checker فقط‌خواندنی برای بررسی نسخه و فایل‌های ضروری release؛ هیچ Coordinator یا مسیر update/recovery فعال نشده است.
+
 - اتصال کلید عمومی trusted از پیکربندی محیط میزبان به Ed25519 verifier نسخهٔ Core و ساخت runtime فقط‌آماده‌سازی برای lock، journal، maintenance، release و ZIP؛ هیچ update یا recovery قابل اجرا/دسترسی نشده است.
 
 - افزودن front controller پایدار برای resolve نسخهٔ فعال با fail-closed، حفظ نصب زیرشاخه‌ای و ارائهٔ امن assetهای نسخه‌دار؛ اجرای update همچنان غیرفعال است.
