@@ -58,6 +58,7 @@ try {
 
     $runtime = UpdaterRuntimeFactory::fromEnvironment($layout);
     updaterRuntimeAssert($runtime->manifestVerifier() instanceof SignedPackageManifestVerifier, 'The signed manifest verifier must be wired.');
+    updaterRuntimeAssert(!method_exists($runtime, 'coordinator'), 'The readiness runtime must not expose the updater coordinator.');
     updaterRuntimeAssert($runtime->archiveReader() instanceof PackageArchiveReader, 'The Core archive reader contract must be wired.');
     updaterRuntimeAssert($runtime->archiveReader() instanceof ZipPackageArchiveReader, 'The bounded Core ZIP reader must be selected.');
     updaterRuntimeAssert($runtime->archiveValidator() instanceof PackageArchiveValidator, 'The Core archive validator must be wired.');
@@ -83,6 +84,15 @@ try {
         $rejected = true;
     }
     updaterRuntimeAssert($rejected, 'An invalid trusted public key must fail closed.');
+
+    putenv('MENUMANIA_UPDATER_PUBLIC_KEY=' . base64_encode('not-an-ed25519-key'));
+    $rejected = false;
+    try {
+        UpdaterRuntimeFactory::fromEnvironment($layout);
+    } catch (RuntimeException $exception) {
+        $rejected = true;
+    }
+    updaterRuntimeAssert($rejected, 'A Base64 value with the wrong key length must fail closed.');
 
     putenv('MENUMANIA_UPDATER_PUBLIC_KEY');
     $rejected = false;
