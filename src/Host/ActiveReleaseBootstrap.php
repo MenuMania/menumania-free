@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace MenuMania\\Free\\Host;
+namespace MenuMania\Free\Host;
 
-use MenuMania\\FreeCore\\Updater\\Infrastructure\\Filesystem\\FileReleaseManager;
+use MenuMania\FreeCore\Updater\Infrastructure\Filesystem\FileReleaseManager;
 use RuntimeException;
 
 /**
@@ -126,8 +126,8 @@ final class ActiveReleaseBootstrap
         if (
             $relativePath === ''
             || strpos($relativePath, "\0") !== false
-            || strpos($relativePath, '\\\\') !== false
-            || preg_match('/^[A-Za-z0-9._\\/-]+$/D', $relativePath) !== 1
+            || strpos($relativePath, '\\') !== false
+            || preg_match('#^[A-Za-z0-9._/-]+$#D', $relativePath) !== 1
         ) {
             return null;
         }
@@ -214,10 +214,16 @@ final class ActiveReleaseBootstrap
 
     private static function isAbsolutePath(string $path): bool
     {
-        if (DIRECTORY_SEPARATOR === '\\\\') {
-            return preg_match('/^(?:[A-Za-z]:\\\\\\\\|\\\\\\\\\\\\)/', $path) === 1;
+        if (DIRECTORY_SEPARATOR !== '\\') {
+            return isset($path[0]) && $path[0] === '/';
         }
 
-        return isset($path[0]) && $path[0] === '/';
+        $drivePath = strlen($path) >= 3
+            && ctype_alpha($path[0])
+            && $path[1] === ':'
+            && ($path[2] === '\\' || $path[2] === '/');
+        $uncPath = strlen($path) >= 2 && $path[0] === '\\' && $path[1] === '\\';
+
+        return $drivePath || $uncPath;
     }
 }
