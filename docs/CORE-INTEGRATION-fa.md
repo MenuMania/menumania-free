@@ -47,9 +47,9 @@ OTP provider، tenant provisioning/isolation اجرایی، جواز و بررس
 - `frontend/src/host-adapter.ts` قرارداد دقیق MerchantPanelAdapter را به API میزبان متصل می‌کند.
 - build با Vite در CI انجام می‌شود و manifest در `public/assets/build/.vite/manifest.json` قرار می‌گیرد؛ PHP manifest را می‌خواند تا asset URLها را با base path نصب تولید کند.
 - Node روی هاست هدف لازم نیست؛ فقط خروجی build باید در بستهٔ نصب قرار بگیرد.
-- npm lockfile در CI تولید و به‌صورت artifact نگه‌داری می‌شود؛ commit lockfile نهایی هنوز باز است.
+- `frontend/package-lock.json` در مخزن commit شده و build تکرارپذیر با `npm ci` انجام می‌شود.
 
-### Backup/Restore — پیاده‌سازی در حال بازبینی
+### Backup/Restore — پیاده‌سازی و ادغام‌شده
 - میزبان پوشهٔ `var/backups/` را خارج از web root با مجوز `0700` provision می‌کند و Core `FileMenuBackupManager` را با همان `FileMenuRepository` و `RandomIdGenerator` متصل می‌کند.
 - Core تنها مسئول ایجاد، checksum/ساختار validation و restore است؛ adapter میزبان فقط شناسه‌های opaque را در `catalog.json` نگه می‌دارد تا backupها قابل فهرست‌کردن باشند. مسیر فایل یا محتوای backup از API افشا نمی‌شود.
 - فایل‌های backup و catalog/lock با مجوز `0600` نگه‌داری می‌شوند؛ catalog از symlink، hardlink و شناسهٔ خارج از قالب ۳۲ رقم hex رد می‌شود.
