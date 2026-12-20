@@ -140,8 +140,8 @@ try {
             . '<meta name="viewport" content="width=device-width, initial-scale=1"><title>راه‌اندازی کامل شد</title>'
             . '<link rel="stylesheet" href="' . htmlspecialchars($request->basePath() . '/assets/app.css', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">'
             . '</head><body><main class="page"><section class="welcome"><h1>مدیر اولیه ساخته شد</h1>'
-            . '<p class="description">راه‌اندازی اولیه با موفقیت انجام شد. رابط ورود و پنل مدیریت در مرحلهٔ بعدی توسعه اضافه می‌شوند.</p>'
-            . '<a class="setup-link" href="' . htmlspecialchars($request->basePath() . '/', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">بازگشت</a>'
+            . '<p class="description">راه‌اندازی اولیه با موفقیت انجام شد. اکنون می‌توانید وارد پنل مدیریت شوید.</p>'
+            . '<a class="setup-link" href="' . htmlspecialchars($request->basePath() . '/login', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">ورود مدیر</a>'
             . '</section></main></body></html>';
 
         return new Response($html, 201);
