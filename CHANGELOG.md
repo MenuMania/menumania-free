@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- اتصال Maintenance Gate نسخهٔ Core به تمام درخواست‌های تغییردهندهٔ HTTP با قفل shared/exclusive برای توقف writeهای جدید و drain کردن درخواست‌های درحال اجرا؛ رفتار fail-closed و تست‌های یکپارچهٔ میزبان.
+
 - اتصال Core FileMenuBackupManager به Self-host با پوشهٔ خصوصی، فهرست‌نگار امن شناسه‌ها، endpointهای مدیر/CSRF و رابط فارسی ساخت/بازیابی؛ backup فقط aggregate منوی جاری و media referenceها را شامل می‌شود.
 
 - افزودن آپلود امن تصویر با نشست مدیر/CSRF، allowlist نوع واقعی، محدودیت حجم و ابعاد و ارائهٔ عمومی فقط برای تصاویر ارجاع‌شده در آیتم فعال.

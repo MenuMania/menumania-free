@@ -14,6 +14,7 @@ use MenuMania\Free\Host\PublicMenuController;
 use MenuMania\Free\Host\MediaUploadController;
 use MenuMania\Free\Host\PublicMediaController;
 use MenuMania\Free\Host\MenuBackupController;
+use MenuMania\Free\Host\MaintenanceRuntime;
 
 require dirname(__DIR__) . '/bootstrap.php';
 
@@ -68,7 +69,9 @@ try {
     $request = Request::fromGlobals();
     $installer = Installer::fromEnvironment(dirname(__DIR__), __DIR__);
     $router = new Router();
-    $loginController = new LoginController($installer->ensureDirectory());
+    $dataDirectory = $installer->ensureDirectory();
+    $maintenanceGuard = MaintenanceRuntime::fromDataDirectory($dataDirectory);
+    $loginController = new LoginController($dataDirectory);
     $menuServices = null;
     $getMenuServices = static function () use (&$menuServices, $installer): MenuServices {
         if (!$installer->isInstalled()) {
@@ -387,7 +390,9 @@ try {
         return new Response('ok', 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
     });
 
-    $router->dispatch($request)->send();
+    $maintenanceGuard->dispatch($request, static function () use ($router, $request): Response {
+        return $router->dispatch($request);
+    })->send();
 } catch (InvalidArgumentException $exception) {
     (new Response('Bad Request', 400, ['Content-Type' => 'text/plain; charset=UTF-8']))->send();
 } catch (Throwable $exception) {
