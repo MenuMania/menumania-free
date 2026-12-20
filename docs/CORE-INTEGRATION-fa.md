@@ -22,7 +22,7 @@
 5. **Media ingress/delivery:** آپلود JPEG/PNG/WebP با MIME واقعی، محدودیت حجم/ابعاد، ذخیرهٔ خصوصی و ارائه فقط برای رسانهٔ ارجاع‌شده به آیتم فعال پیاده‌سازی شده است.
 6. **Retention scheduler:** دستور CLI اجرای MediaRetentionCleanup آماده است؛ پیکربندی cron روزانه توسط میزبان هنوز باقی است.
 7. **Maintenance enforcement:** بررسی maintenance marker روی همهٔ مسیرهای تغییردهنده، quiescence و منع writerهای خارج از repository هنوز باقی است.
-8. **Operations:** اتصال backup/restore منوی جاری به Core در این شاخه پیاده‌سازی شده است؛ updater میزبان، health checks و logging امن هنوز باقی‌اند.
+8. **Operations:** اتصال backup/restore منوی جاری به Core پیاده‌سازی شده است؛ Maintenance Gate روی تمام writeها enforce می‌شود. برش اولیهٔ layout نسخه‌دار Updater و preflight capability نیز افزوده شده، اما bootstrap نسخه‌دار، adapterهای migration/backup مخصوص Updater و اجرای update هنوز باقی‌اند.
 
 ## ذخیره‌سازی فایل‌محور
 
@@ -57,6 +57,12 @@ OTP provider، tenant provisioning/isolation اجرایی، جواز و بررس
 - Restore فقط backup متعلق به menu ID همین نصب را می‌پذیرد و از compare-and-save revision در Core استفاده می‌کند؛ conflict با HTTP 409 گزارش می‌شود. UI پیش از بازیابی تأیید صریح می‌گیرد.
 - backup per-menu است: aggregate منو و media referenceها ذخیره می‌شوند، نه بایت تصاویر، ticketها، session یا secret. پس از restore ممکن است فایل تصویر وجود نداشته باشد؛ رفتار placeholder از Guest UI مشترک Core استفاده می‌کند.
 - Core در نسخهٔ ثابت v0.1.0 فهرست‌کردن backupها را ارائه نمی‌کند؛ catalog میزبان فقط نگاشت شناسه‌هاست و هیچ منطق backup/restore را بازنویسی نمی‌کند.
+
+### Updater — برش اولیهٔ layout
+- دستور `php bin/updater-preflight.php` فقط layout خصوصی `var/updater/releases`، `var/updater/staging`، `var/updater/active` و `var/updater-control` را provision/بررسی می‌کند؛ مسیر واقعی از `MENUMANIA_DATA_DIR` می‌آید و باید خارج از web root باشد.
+- preflight قابلیت ایجاد و جایگزینی atomic symlink را با فایل‌های موقت آزمایش و پاک‌سازی می‌کند؛ pointer فعال واقعی را نمی‌سازد یا تغییر نمی‌دهد.
+- کلید عمومی trusted از متغیر محیطی `MENUMANIA_UPDATER_PUBLIC_KEY` به‌صورت Base64 فقط از نظر شکل/طول بررسی می‌شود؛ این مرحله هنوز آن را به verifier متصل نمی‌کند.
+- اجرای update عمداً در دسترس نیست؛ نصب‌های فعلی flat هستند و تا طراحی bootstrap پایدار و adapterهای کامل migration/backup/health، نباید به Coordinator متصل شوند.
 
 ### محدودیت‌های باقی‌مانده
 - زمان‌بندی واقعی روزانه برای MediaRetentionCleanup هنوز باید توسط cron میزبان تنظیم شود.
