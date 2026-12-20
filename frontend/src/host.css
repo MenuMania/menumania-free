@@ -61,3 +61,61 @@
   font: inherit;
   cursor: pointer;
 }
+
+.host-backups {
+  position: fixed;
+  inset-block-end: 1rem;
+  inset-inline-end: 1rem;
+  z-index: 24;
+  width: min(24rem, calc(100vw - 2rem));
+  max-height: min(70vh, 34rem);
+  overflow: auto;
+  padding: .8rem 1rem;
+  border: 1px solid #d9dce2;
+  border-radius: .9rem;
+  background: #fff;
+  color: #242832;
+  box-shadow: 0 8px 28px rgb(0 0 0 / 12%);
+  font: inherit;
+}
+.host-backups summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.host-backups p {
+  margin: .65rem 0;
+  font-size: .85rem;
+  line-height: 1.7;
+}
+.host-backups button {
+  border: 0;
+  border-radius: .5rem;
+  padding: .5rem .8rem;
+  background: #252b36;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.host-backups button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+.host-backups ul {
+  display: grid;
+  gap: .55rem;
+  padding: 0;
+  margin: .8rem 0 0;
+  list-style: none;
+}
+.host-backups li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  padding-top: .55rem;
+  border-top: 1px solid #eceef2;
+  font-size: .82rem;
+}
+.host-backups li span {
+  overflow-wrap: anywhere;
+}

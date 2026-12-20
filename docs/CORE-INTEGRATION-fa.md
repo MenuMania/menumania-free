@@ -22,7 +22,7 @@
 5. **Media ingress/delivery:** آپلود JPEG/PNG/WebP با MIME واقعی، محدودیت حجم/ابعاد، ذخیرهٔ خصوصی و ارائه فقط برای رسانهٔ ارجاع‌شده به آیتم فعال پیاده‌سازی شده است.
 6. **Retention scheduler:** دستور CLI اجرای MediaRetentionCleanup آماده است؛ پیکربندی cron روزانه توسط میزبان هنوز باقی است.
 7. **Maintenance enforcement:** بررسی maintenance marker روی همهٔ مسیرهای تغییردهنده، quiescence و منع writerهای خارج از repository هنوز باقی است.
-8. **Operations:** backup/restore و updater عملیاتی، health checks و logging امن هنوز باقی‌اند.
+8. **Operations:** اتصال backup/restore منوی جاری به Core در این شاخه پیاده‌سازی شده است؛ updater میزبان، health checks و logging امن هنوز باقی‌اند.
 
 ## ذخیره‌سازی فایل‌محور
 
@@ -49,9 +49,18 @@ OTP provider، tenant provisioning/isolation اجرایی، جواز و بررس
 - Node روی هاست هدف لازم نیست؛ فقط خروجی build باید در بستهٔ نصب قرار بگیرد.
 - npm lockfile در CI تولید و به‌صورت artifact نگه‌داری می‌شود؛ commit lockfile نهایی هنوز باز است.
 
+### Backup/Restore — پیاده‌سازی در حال بازبینی
+- میزبان پوشهٔ `var/backups/` را خارج از web root با مجوز `0700` provision می‌کند و Core `FileMenuBackupManager` را با همان `FileMenuRepository` و `RandomIdGenerator` متصل می‌کند.
+- Core تنها مسئول ایجاد، checksum/ساختار validation و restore است؛ adapter میزبان فقط شناسه‌های opaque را در `catalog.json` نگه می‌دارد تا backupها قابل فهرست‌کردن باشند. مسیر فایل یا محتوای backup از API افشا نمی‌شود.
+- فایل‌های backup و catalog/lock با مجوز `0600` نگه‌داری می‌شوند؛ catalog از symlink، hardlink و شناسهٔ خارج از قالب ۳۲ رقم hex رد می‌شود.
+- `GET /api/merchant/backups` فهرست metadata را فقط برای مدیر می‌دهد؛ `POST /api/merchant/backups/create` و `POST /api/merchant/backups/restore` نشست معتبر و CSRF می‌خواهند.
+- Restore فقط backup متعلق به menu ID همین نصب را می‌پذیرد و از compare-and-save revision در Core استفاده می‌کند؛ conflict با HTTP 409 گزارش می‌شود. UI پیش از بازیابی تأیید صریح می‌گیرد.
+- backup per-menu است: aggregate منو و media referenceها ذخیره می‌شوند، نه بایت تصاویر، ticketها، session یا secret. پس از restore ممکن است فایل تصویر وجود نداشته باشد؛ رفتار placeholder از Guest UI مشترک Core استفاده می‌کند.
+- Core در نسخهٔ ثابت v0.1.0 فهرست‌کردن backupها را ارائه نمی‌کند؛ catalog میزبان فقط نگاشت شناسه‌هاست و هیچ منطق backup/restore را بازنویسی نمی‌کند.
+
 ### محدودیت‌های باقی‌مانده
-- زمان‌بندی واقعی روزانه برای MediaRetentionCleanup هنوز توسط cron میزبان باید تنظیم شود.
-- backup/restore عملیاتی و enforcement کامل maintenance هنوز باقی‌اند.
+- زمان‌بندی واقعی روزانه برای MediaRetentionCleanup هنوز باید توسط cron میزبان تنظیم شود.
+- enforcement کامل maintenance و updater میزبان هنوز باقی‌اند.
 - build artifact و تست CI، تست دستی روی هاست واقعی یا مجوز انتشار محسوب نمی‌شوند.
 
 ### رسانه و retention — وضعیت فعلی

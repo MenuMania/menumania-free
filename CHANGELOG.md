@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- اتصال Core FileMenuBackupManager به Self-host با پوشهٔ خصوصی، فهرست‌نگار امن شناسه‌ها، endpointهای مدیر/CSRF و رابط فارسی ساخت/بازیابی؛ backup فقط aggregate منوی جاری و media referenceها را شامل می‌شود.
+
 - افزودن آپلود امن تصویر با نشست مدیر/CSRF، allowlist نوع واقعی، محدودیت حجم و ابعاد و ارائهٔ عمومی فقط برای تصاویر ارجاع‌شده در آیتم فعال.
 - افزودن دستور CLI اجرای MediaRetentionCleanup با repository و media storage مشترک Core.
 - اتصال مستقیم پنل کافه و منوی مهمان Core از Composer به build میزبان Vite؛ بدون کپی سورس UI.

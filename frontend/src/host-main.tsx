@@ -15,6 +15,97 @@ function HostApplication() {
   const [uploading, setUploading] = React.useState(false);
   const [mediaReference, setMediaReference] = React.useState("");
   const [uploadError, setUploadError] = React.useState("");
+  const [backups, setBackups] = React.useState<Array<{ backupId: string; createdAt?: string; status: "valid" | "invalid" }>>([]);
+  const [backupLoading, setBackupLoading] = React.useState(false);
+  const [backupBusy, setBackupBusy] = React.useState(false);
+  const [backupMessage, setBackupMessage] = React.useState("");
+  const [backupError, setBackupError] = React.useState("");
+
+  async function loadBackups() {
+    setBackupLoading(true);
+    try {
+      const response = await fetch(basePath + "/api/merchant/backups", {
+        method: "GET",
+        credentials: "same-origin",
+        headers: { "Accept": "application/json" }
+      });
+      if (response.status === 401) {
+        window.location.assign(basePath + "/login");
+        return;
+      }
+      if (!response.ok) throw new Error("backup_list_failed");
+      const result = await response.json() as { backups?: Array<{ backupId: string; createdAt?: string; status: "valid" | "invalid" }> };
+      setBackups(Array.isArray(result.backups) ? result.backups : []);
+      setBackupError("");
+    } catch {
+      setBackupError("فهرست نسخه‌های پشتیبان دریافت نشد.");
+    } finally {
+      setBackupLoading(false);
+    }
+  }
+
+  React.useEffect(() => {
+    if (!isGuestMenu) void loadBackups();
+  }, []);
+
+  async function createBackup() {
+    setBackupBusy(true);
+    setBackupError("");
+    setBackupMessage("");
+    try {
+      const response = await fetch(basePath + "/api/merchant/backups/create", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-Token": csrfToken
+        },
+        body: "{}"
+      });
+      if (response.status === 401) {
+        window.location.assign(basePath + "/login");
+        return;
+      }
+      if (!response.ok) throw new Error("backup_create_failed");
+      setBackupMessage("نسخهٔ پشتیبان با موفقیت ساخته شد.");
+      await loadBackups();
+    } catch {
+      setBackupError("ساخت نسخهٔ پشتیبان انجام نشد.");
+    } finally {
+      setBackupBusy(false);
+    }
+  }
+
+  async function restoreBackup(backupId: string) {
+    if (!window.confirm("بازیابی این نسخه، منوی فعلی را جایگزین می‌کند. ادامه می‌دهید؟")) return;
+    setBackupBusy(true);
+    setBackupError("");
+    setBackupMessage("");
+    try {
+      const response = await fetch(basePath + "/api/merchant/backups/restore", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-Token": csrfToken
+        },
+        body: JSON.stringify({ backupId })
+      });
+      if (response.status === 401) {
+        window.location.assign(basePath + "/login");
+        return;
+      }
+      if (response.status === 409) throw new Error("concurrent_change");
+      if (!response.ok) throw new Error("backup_restore_failed");
+      window.location.reload();
+    } catch (error) {
+      setBackupError(error instanceof Error && error.message === "concurrent_change"
+        ? "منو هم‌زمان تغییر کرده است؛ صفحه را تازه کنید و دوباره بررسی کنید."
+        : "بازیابی انجام نشد؛ ممکن است نسخه خراب یا نامعتبر باشد.");
+    } finally {
+      setBackupBusy(false);
+    }
+  }
 
   if (isGuestMenu) return <GuestMenu source={basePath + "/menu.json"} />;
 
@@ -73,6 +164,27 @@ function HostApplication() {
             <p>شناسه را کپی کنید و در فیلد «شناسهٔ رسانه» آیتم منو قرار دهید.</p>
           </div>
         )}
+      </details>
+      <details className="host-backups">
+        <summary>پشتیبان‌گیری و بازیابی</summary>
+        <p>نسخه فقط اطلاعات منو و شناسهٔ تصاویر را نگه می‌دارد؛ فایل تصویر جداگانه است.</p>
+        <button type="button" onClick={createBackup} disabled={backupBusy}>
+          {backupBusy ? "در حال انجام…" : "ساخت نسخهٔ پشتیبان"}
+        </button>
+        {backupLoading && <p>در حال دریافت فهرست…</p>}
+        {backupMessage && <p role="status">{backupMessage}</p>}
+        {backupError && <p role="alert">{backupError}</p>}
+        <ul>
+          {backups.map((backup) => (
+            <li key={backup.backupId}>
+              <span>{backup.createdAt ? new Date(backup.createdAt).toLocaleString("fa-IR") : "نسخهٔ نامعتبر"}</span>
+              {backup.status === "valid"
+                ? <button type="button" onClick={() => restoreBackup(backup.backupId)} disabled={backupBusy}>بازیابی</button>
+                : <span>قابل بازیابی نیست</span>}
+            </li>
+          ))}
+        </ul>
+        {!backupLoading && backups.length === 0 && <p>هنوز نسخهٔ پشتیبانی ساخته نشده است.</p>}
       </details>
       <form className="host-logout" method="post" action={basePath + "/logout"}>
         <input type="hidden" name="csrf_token" value={csrfToken} />

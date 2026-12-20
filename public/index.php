@@ -13,6 +13,7 @@ use MenuMania\Free\Host\MerchantApiController;
 use MenuMania\Free\Host\PublicMenuController;
 use MenuMania\Free\Host\MediaUploadController;
 use MenuMania\Free\Host\PublicMediaController;
+use MenuMania\Free\Host\MenuBackupController;
 
 require dirname(__DIR__) . '/bootstrap.php';
 
@@ -340,6 +341,43 @@ try {
         }
         try {
             return (new MerchantApiController($getMenuServices()))->mutate($request, $payload);
+        } catch (Throwable $exception) {
+            return new Response('Service Unavailable', 503, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        }
+    });
+
+
+    $router->add('GET', '/api/merchant/backups', static function (Request $request) use ($getMenuServices): Response {
+        try {
+            return (new MenuBackupController($getMenuServices()))->list($request);
+        } catch (Throwable $exception) {
+            return new Response('Service Unavailable', 503, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        }
+    });
+
+    $router->add('POST', '/api/merchant/backups/create', static function (Request $request) use ($getMenuServices): Response {
+        try {
+            return (new MenuBackupController($getMenuServices()))->create($request);
+        } catch (Throwable $exception) {
+            return new Response('Service Unavailable', 503, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        }
+    });
+
+    $router->add('POST', '/api/merchant/backups/restore', static function (Request $request) use ($getMenuServices): Response {
+        $rawBody = file_get_contents('php://input');
+        if (!is_string($rawBody) || strlen($rawBody) > 8192) {
+            return new Response('Invalid Request', 400, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        }
+        try {
+            $payload = json_decode($rawBody, true, 16, JSON_THROW_ON_ERROR);
+        } catch (JsonException $exception) {
+            return new Response('Invalid JSON', 400, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        }
+        if (!is_array($payload)) {
+            return new Response('Invalid JSON', 400, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        }
+        try {
+            return (new MenuBackupController($getMenuServices()))->restore($request, $payload);
         } catch (Throwable $exception) {
             return new Response('Service Unavailable', 503, ['Content-Type' => 'text/plain; charset=UTF-8']);
         }
