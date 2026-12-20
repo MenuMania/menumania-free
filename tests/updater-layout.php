@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use MenuMania\\Free\\Host\\UpdaterLayout;
+use MenuMania\Free\Host\UpdaterLayout;
 
 require dirname(__DIR__) . '/bootstrap.php';
 
