@@ -18,10 +18,16 @@ use MenuMania\Free\Host\MaintenanceRuntime;
 
 if (!defined('MENUMANIA_ACTIVE_RELEASE_DISPATCH')) {
     $projectRoot = dirname(__DIR__);
+    $coreAutoloadLoader = null;
     try {
         $coreAutoload = $projectRoot . '/vendor/autoload.php';
         if (is_file($coreAutoload) && !is_link($coreAutoload)) {
-            require_once $coreAutoload;
+            $coreAutoloadLoader = require $coreAutoload;
+            if (!is_object($coreAutoloadLoader) || !method_exists($coreAutoloadLoader, 'setPsr4')) {
+                throw new RuntimeException('The Composer autoloader cannot isolate active release code.');
+            }
+            // Do not let the stable root's host classes override the selected release.
+            $coreAutoloadLoader->setPsr4('MenuMania\\Free\\', []);
         }
 
         $releaseBootstrap = $projectRoot . '/src/Host/ActiveReleaseBootstrap.php';
@@ -34,6 +40,16 @@ if (!defined('MENUMANIA_ACTIVE_RELEASE_DISPATCH')) {
         $activeRelease = \MenuMania\Free\Host\ActiveReleaseBootstrap::resolve($dataDirectory, __DIR__);
 
         if (array_key_exists('__menumania_asset', $_GET)) {
+            $assetMethod = isset($_SERVER['REQUEST_METHOD']) && is_string($_SERVER['REQUEST_METHOD'])
+                ? strtoupper($_SERVER['REQUEST_METHOD'])
+                : 'GET';
+            if (!in_array($assetMethod, ['GET', 'HEAD'], true)) {
+                http_response_code(405);
+                header('Allow: GET, HEAD');
+                header('Content-Type: text/plain; charset=UTF-8');
+                exit('Method Not Allowed');
+            }
+
             $assetRequest = is_string($_GET['__menumania_asset']) ? $_GET['__menumania_asset'] : '';
             $assetFile = \MenuMania\Free\Host\ActiveReleaseBootstrap::assetFile(
                 $activeRelease,
@@ -77,7 +93,9 @@ if (!defined('MENUMANIA_ACTIVE_RELEASE_DISPATCH')) {
             header('Content-Length: ' . $openedStat['size']);
             header('X-Content-Type-Options: nosniff');
             header('Cache-Control: no-cache');
-            fpassthru($assetHandle);
+            if ($assetMethod !== 'HEAD') {
+                fpassthru($assetHandle);
+            }
             fclose($assetHandle);
             exit;
         }
@@ -87,6 +105,10 @@ if (!defined('MENUMANIA_ACTIVE_RELEASE_DISPATCH')) {
             define('MENUMANIA_ACTIVE_RELEASE_DISPATCH', true);
             require $activeEntryPoint;
             exit;
+        }
+
+        if (is_object($coreAutoloadLoader) && method_exists($coreAutoloadLoader, 'setPsr4')) {
+            $coreAutoloadLoader->setPsr4('MenuMania\\Free\\', $projectRoot . '/src');
         }
     } catch (Throwable $exception) {
         http_response_code(503);
