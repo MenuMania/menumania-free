@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- ثبت composer.lock تولیدشده و تأییدشده توسط Composer CI برای pin شدن دقیق Core روی v0.1.0.
 - اتصال Composer به بستهٔ menumania/free-core با نسخهٔ دقیق 0.1.0 (tag ثابت v0.1.0).
 - بارگذاری Composer autoloader در bootstrap میزبان و افزودن تست خودکار برای autoload کلاس‌های اصلی Core.
 - هم‌راستاسازی Self-host به‌عنوان deployment profile و host adapter برای Core؛ جلوگیری از بازپیاده‌سازی منطق و UI مشترک.
