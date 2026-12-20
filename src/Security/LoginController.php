@@ -34,6 +34,9 @@ final class LoginController
 
         $username = trim($this->postString('username'));
         $password = $this->postString('password');
+        if (preg_match('/^[A-Za-z0-9_-]{3,64}$/D', $username) !== 1 || strlen($password) > 4096) {
+            return $this->loginForm($request->basePath(), 'نام کاربری یا گذرواژه نادرست است.');
+        }
         $clientIp = isset($_SERVER['REMOTE_ADDR']) && is_string($_SERVER['REMOTE_ADDR'])
             ? $_SERVER['REMOTE_ADDR']
             : '';
