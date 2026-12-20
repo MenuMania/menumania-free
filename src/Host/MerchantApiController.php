@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace MenuMania\Free\Host;
 
+use InvalidArgumentException;
+
 use MenuMania\Free\Http\Request;
 use MenuMania\Free\Http\Response;
 use MenuMania\Free\Security\AdminSession;
