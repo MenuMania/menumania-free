@@ -53,3 +53,12 @@ OTP provider، tenant provisioning/isolation اجرایی، جواز و بررس
 - media upload و media delivery route هنوز وجود ندارد؛ در سند مهمان `imageUrl` فعلاً null است.
 - اجرای زمان‌بندی‌شدهٔ MediaRetentionCleanup، backup/restore عملیاتی و enforcement کامل maintenance هنوز باقی‌اند.
 - build artifact و تست CI، تست دستی روی هاست واقعی یا مجوز انتشار محسوب نمی‌شوند.
+
+### رسانه و retention — وضعیت فعلی
+- آپلود مدیر از مسیر `POST /api/merchant/media` با نشست مدیر و CSRF انجام می‌شود.
+- فقط JPEG/PNG/WebP با MIME واقعی تأییدشده، حداکثر ۵ مگابایت و ابعاد محدود پذیرفته می‌شود؛ Core FileMediaStorage دوباره نوع واقعی و اندازه را بررسی می‌کند.
+- فایل‌ها در مسیر خصوصی خارج از web root ذخیره می‌شوند؛ مرجع رسانه opaque است.
+- `GET /media?ref=...` فقط رسانه‌ای را ارائه می‌کند که به آیتم فعال در دستهٔ فعال منوی جاری ارجاع داشته باشد؛ دسترسی مستقیم به media reference استفاده‌نشده یا غیرفعال 404 می‌دهد.
+- پنل یک ابزار کوچک بارگذاری تصویر دارد؛ شناسهٔ تولیدشده را می‌توان در فیلد شناسهٔ رسانهٔ آیتم منو وارد کرد.
+- دستور `php bin/cleanup-media.php`، Core `MediaRetentionCleanup::run()` را با همان FileMenuRepository و FileMediaStorage اجرا می‌کند. اجرای روزانه باید توسط cron میزبان پیکربندی شود؛ در این مرحله cron واقعی ایجاد نشده است.
+- تست `tests/media-flow.php` مسیر CSRF، upload، MIME، URL مهمان، public delivery، عدم دسترسی به رسانهٔ بدون ارجاع و حفظ رسانه در پنجرهٔ retention را پوشش می‌دهد.
