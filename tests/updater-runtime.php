@@ -14,7 +14,9 @@ use MenuMania\FreeCore\Updater\Infrastructure\Filesystem\FileUpdaterJournal;
 use MenuMania\FreeCore\Updater\Infrastructure\Filesystem\FileUpdaterLock;
 use MenuMania\FreeCore\Updater\Infrastructure\ZipPackageArchiveReader;
 use MenuMania\FreeCore\Updater\PackageArchiveValidator;
+use MenuMania\FreeCore\Updater\PackageManifest;
 use MenuMania\FreeCore\Updater\SignedPackageManifestVerifier;
+use MenuMania\FreeCore\Updater\UpdaterException;
 
 require dirname(__DIR__) . '/bootstrap.php';
 
@@ -94,7 +96,7 @@ try {
     updaterRuntimeAssert($verifiedManifest->targetVersion() === '0.1.1', 'The runtime must verify a manifest with the configured trusted key.');
     $badSignatureRejected = false;
     try {
-        $dependency('manifestVerifier')->verify($manifestJson, str_repeat("\\0", SODIUM_CRYPTO_SIGN_BYTES));
+        $dependency('manifestVerifier')->verify($manifestJson, str_repeat("\0", SODIUM_CRYPTO_SIGN_BYTES));
     } catch (UpdaterException $exception) {
         $badSignatureRejected = true;
     }
