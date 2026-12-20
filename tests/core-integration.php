@@ -5,11 +5,11 @@ declare(strict_types=1);
 require dirname(__DIR__) . '/bootstrap.php';
 
 $coreClasses = [
-    MenuManiaFreeCoreApplicationMenuManagement::class,
-    MenuManiaFreeCoreApplicationMenuQueries::class,
-    MenuManiaFreeCoreInfrastructureFilesystemFileMenuRepository::class,
-    MenuManiaFreeCoreInfrastructureFilesystemFileMediaStorage::class,
-    MenuManiaFreeCoreInfrastructureFilesystemFileMenuBackupManager::class,
+    'MenuMania\\FreeCore\\Application\\MenuManagement',
+    'MenuMania\\FreeCore\\Application\\MenuQueries',
+    'MenuMania\\FreeCore\\Infrastructure\\Filesystem\\FileMenuRepository',
+    'MenuMania\\FreeCore\\Infrastructure\\Filesystem\\FileMediaStorage',
+    'MenuMania\\FreeCore\\Infrastructure\\Filesystem\\FileMenuBackupManager',
 ];
 
 foreach ($coreClasses as $class) {
