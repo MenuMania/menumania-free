@@ -1,0 +1,15 @@
+.host-logout {
+  position: fixed;
+  inset-block-start: 1rem;
+  inset-inline-end: 1rem;
+  z-index: 20;
+}
+.host-logout button {
+  border: 1px solid #d9dce2;
+  border-radius: 999px;
+  padding: .55rem 1rem;
+  background: #fff;
+  color: #242832;
+  font: inherit;
+  cursor: pointer;
+}
