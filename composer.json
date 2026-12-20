@@ -1,0 +1,21 @@
+{
+  "name": "menumania/free-self-host",
+  "description": "Independent file-based self-hosted online menu for one cafe per installation.",
+  "type": "project",
+  "license": "AGPL-3.0-only",
+  "require": {
+    "php": "^8.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "MenuMania\\Free\\": "src/"
+    }
+  },
+  "scripts": {
+    "test": "php tests/run.php",
+    "lint": "find src public tests -name '*.php' -print0 | xargs -0 -n1 php -l"
+  },
+  "config": {
+    "sort-packages": true
+  }
+}
