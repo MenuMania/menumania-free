@@ -2,22 +2,23 @@
 
 declare(strict_types=1);
 
-namespace MenuMania\Free\Host;
+namespace MenuMania\\Free\\Host;
 
-use MenuMania\FreeCore\Contract\Clock;
-use MenuMania\FreeCore\Updater\Contract\MaintenanceGate;
-use MenuMania\FreeCore\Updater\Contract\PackageArchiveReader;
-use MenuMania\FreeCore\Updater\Contract\ReleaseManager;
-use MenuMania\FreeCore\Updater\Contract\UpdaterJournal;
-use MenuMania\FreeCore\Updater\Contract\UpdaterLock;
-use MenuMania\FreeCore\Updater\PackageArchiveValidator;
-use MenuMania\FreeCore\Updater\SignedPackageManifestVerifier;
+use MenuMania\\FreeCore\\Contract\\Clock;
+use MenuMania\\FreeCore\\Updater\\Contract\\MaintenanceGate;
+use MenuMania\\FreeCore\\Updater\\Contract\\PackageArchiveReader;
+use MenuMania\\FreeCore\\Updater\\Contract\\ReleaseManager;
+use MenuMania\\FreeCore\\Updater\\Contract\\UpdaterJournal;
+use MenuMania\\FreeCore\\Updater\\Contract\\UpdaterLock;
+use MenuMania\\FreeCore\\Updater\\PackageArchiveValidator;
+use MenuMania\\FreeCore\\Updater\\SignedPackageManifestVerifier;
 
 /**
  * Readiness-only composition of trusted Core updater primitives.
  *
- * This object deliberately does not expose UpdaterCoordinator, update(), or
- * recover(). Host migration/backup/schema/health adapters are not ready yet.
+ * The dependencies stay private: this class intentionally exposes no lock,
+ * journal, maintenance, release, archive, coordinator, update or recovery API.
+ * Host migration/backup/schema/health adapters are not ready yet.
  */
 final class UpdaterRuntime
 {
@@ -50,43 +51,11 @@ final class UpdaterRuntime
         $this->clock = $clock;
     }
 
-    public function manifestVerifier(): SignedPackageManifestVerifier
+    /**
+     * True only when the trusted, non-executable dependency graph was built.
+     */
+    public function isReady(): bool
     {
-        return $this->manifestVerifier;
-    }
-
-    public function archiveReader(): PackageArchiveReader
-    {
-        return $this->archiveReader;
-    }
-
-    public function archiveValidator(): PackageArchiveValidator
-    {
-        return $this->archiveValidator;
-    }
-
-    public function releaseManager(): ReleaseManager
-    {
-        return $this->releaseManager;
-    }
-
-    public function lock(): UpdaterLock
-    {
-        return $this->lock;
-    }
-
-    public function maintenanceGate(): MaintenanceGate
-    {
-        return $this->maintenanceGate;
-    }
-
-    public function journal(): UpdaterJournal
-    {
-        return $this->journal;
-    }
-
-    public function clock(): Clock
-    {
-        return $this->clock;
+        return true;
     }
 }
