@@ -7,6 +7,7 @@ use MenuMania\Free\Http\Response;
 use MenuMania\Free\Http\Router;
 use MenuMania\Free\Install\Installer;
 use MenuMania\Free\Security\LoginController;
+use MenuMania\Free\Security\AdminSession;
 use MenuMania\Free\Host\MenuServices;
 use MenuMania\Free\Host\MerchantApiController;
 use MenuMania\Free\Host\PublicMenuController;
@@ -144,6 +145,85 @@ try {
             . '</section></main></body></html>';
 
         return new Response($html, 201);
+    });
+
+    $renderFrontend = static function (string $basePath, string $csrfToken = ''): Response {
+        $buildDirectory = __DIR__ . '/assets/build';
+        $manifestPaths = [
+            $buildDirectory . DIRECTORY_SEPARATOR . '.vite' . DIRECTORY_SEPARATOR . 'manifest.json',
+            $buildDirectory . DIRECTORY_SEPARATOR . 'manifest.json',
+        ];
+        $manifestPath = null;
+        foreach ($manifestPaths as $candidate) {
+            if (is_file($candidate) && !is_link($candidate)) {
+                $manifestPath = $candidate;
+                break;
+            }
+        }
+        if ($manifestPath === null) {
+            return new Response('Frontend build is not available.', 503, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        }
+
+        try {
+            $manifest = json_decode((string) file_get_contents($manifestPath), true, 32, JSON_THROW_ON_ERROR);
+        } catch (Throwable $exception) {
+            return new Response('Frontend build manifest is invalid.', 503, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        }
+        $entry = is_array($manifest) ? ($manifest['index.html'] ?? null) : null;
+        if (!is_array($entry) || !isset($entry['file']) || !is_string($entry['file'])) {
+            return new Response('Frontend build entry is missing.', 503, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        }
+
+        $safeAsset = static function (string $path): ?string {
+            if ($path === '' || strpos($path, '..') !== false || preg_match('#^[A-Za-z0-9._/-]+$#D', $path) !== 1) {
+                return null;
+            }
+            return $path;
+        };
+        $script = $safeAsset($entry['file']);
+        if ($script === null) {
+            return new Response('Frontend build entry is invalid.', 503, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        }
+
+        $assetBase = rtrim($basePath, '/') . '/assets/build/';
+        $styles = '';
+        if (isset($entry['css']) && is_array($entry['css'])) {
+            foreach ($entry['css'] as $cssFile) {
+                if (!is_string($cssFile) || ($safeCss = $safeAsset($cssFile)) === null) {
+                    return new Response('Frontend stylesheet entry is invalid.', 503, ['Content-Type' => 'text/plain; charset=UTF-8']);
+                }
+                $styles .= '<link rel="stylesheet" href="' . htmlspecialchars($assetBase . $safeCss, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">';
+            }
+        }
+
+        $safeBasePath = htmlspecialchars($basePath, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $safeToken = htmlspecialchars($csrfToken, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $safeScript = htmlspecialchars($assetBase . $script, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $html = '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8">'
+            . '<meta name="viewport" content="width=device-width, initial-scale=1">'
+            . '<meta name="menumania-base-path" content="' . $safeBasePath . '">'
+            . '<meta name="menumania-csrf-token" content="' . $safeToken . '">'
+            . '<title>MenuMania</title>' . $styles
+            . '</head><body><div id="root"></div><script type="module" crossorigin src="' . $safeScript . '"></script></body></html>';
+
+        return new Response($html);
+    };
+
+    $isHttps = static function (): bool {
+        $value = isset($_SERVER['HTTPS']) && is_string($_SERVER['HTTPS']) ? strtolower($_SERVER['HTTPS']) : '';
+        return $value !== '' && $value !== 'off' && $value !== '0';
+    };
+
+    $router->add('GET', '/menu', static function (Request $request) use ($renderFrontend): Response {
+        return $renderFrontend($request->basePath());
+    });
+
+    $router->add('GET', '/admin', static function (Request $request) use ($renderFrontend, $isHttps): Response {
+        AdminSession::start($request->basePath(), $isHttps());
+        if (!AdminSession::isAuthenticated()) {
+            return new Response('', 303, ['Location' => $request->basePath() . '/login']);
+        }
+        return $renderFrontend($request->basePath(), AdminSession::csrfToken());
     });
 
     $router->add('GET', '/login', static function (Request $request) use ($installer, $loginController): Response {
