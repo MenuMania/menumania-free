@@ -12,18 +12,20 @@ if (PHP_SAPI !== 'cli') {
     exit(2);
 }
 
-$projectRoot = dirname(__DIR__);
-$installer = Installer::fromEnvironment($projectRoot, $projectRoot . DIRECTORY_SEPARATOR . 'public');
-$dataDirectory = $installer->ensureDirectory();
-if (!$installer->isInstalled()) {
-    fwrite(STDERR, "MenuMania is not installed.\n");
-    exit(2);
-}
-
 try {
+    $projectRoot = dirname(__DIR__);
+    $installer = Installer::fromEnvironment($projectRoot, $projectRoot . DIRECTORY_SEPARATOR . 'public');
+    $dataDirectory = $installer->ensureDirectory();
+    if (!$installer->isInstalled()) {
+        fwrite(STDERR, "MenuMania is not installed.\n");
+        exit(2);
+    }
+
     $deleted = (new MenuServices($dataDirectory))->cleanupMedia();
     fwrite(STDOUT, (string) $deleted . PHP_EOL);
+    exit(0);
 } catch (Throwable $exception) {
-    fwrite(STDERR, "Media cleanup failed.\n");
+    // Keep cron output useful without exposing filesystem paths or internals.
+    fwrite(STDERR, "Media cleanup failed. Check the installation and private data directory.\n");
     exit(1);
 }
