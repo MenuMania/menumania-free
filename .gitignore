@@ -17,6 +17,7 @@ composer.phar
 *.db
 
 # Runtime data
+/public/assets/build/
 /var/*
 !/var/.gitkeep
 !/var/.htaccess

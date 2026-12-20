@@ -36,3 +36,48 @@ jobs:
         run: composer lint
       - name: Run foundation tests
         run: composer test
+
+  frontend-build:
+    name: Shared Core frontend build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up PHP and Composer
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          coverage: none
+          tools: composer:v2
+      - name: Validate Composer manifest
+        run: composer validate --strict
+      - name: Install pinned Core dependency
+        run: composer install --no-interaction --prefer-dist
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install frontend dependencies and generate lockfile
+        working-directory: frontend
+        run: npm install --no-audit --no-fund
+      - name: Typecheck and build shared Core UI
+        working-directory: frontend
+        run: npm run build
+      - name: Verify PHP frontend manifest
+        run: test -s public/assets/build/.vite/manifest.json
+      - name: Upload generated npm lockfile
+        uses: actions/upload-artifact@v4
+        with:
+          name: self-host-frontend-lockfile
+          path: frontend/package-lock.json
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload compiled shared Core frontend
+        uses: actions/upload-artifact@v4
+        with:
+          name: self-host-frontend-build
+          path: public/assets/build/
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 7

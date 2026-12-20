@@ -15,14 +15,14 @@
 
 ## نیازمندی‌های میزبان
 
-1. **Installer/bootstrap:** ایجاد مسیرهای خصوصی و ساخت identity اولیه؛ فایل مدیر فعلی صرفاً bootstrap موقت است و باید به adapter هویت/احراز هویت میزبان متصل شود.
-2. **Identity/session/access:** login/logout، session host-only، CSRF، authorization و scope نصب تک‌کافه.
-3. **HTTP adapter:** اتصال routeها به Application use cases و Queryها؛ مهمان فقط read عمومی دارد.
-4. **Public menu publisher:** تولید/انتشار schema عمومی مورد انتظار Guest UI، بدون write از مسیر مهمان.
-5. **Media ingress/delivery:** allowlist MIME و تشخیص نوع واقعی، محدودیت حجم، نام‌گذاری opaque، ذخیرهٔ خصوصی و ارائهٔ امن رسانه از طریق route کنترل‌شده.
-6. **Retention scheduler:** اجرای دوره‌ای MediaRetentionCleanup::run() با همان FileMenuRepository و FileMediaStorage مشترک.
-7. **Maintenance enforcement:** بررسی maintenance marker روی همهٔ مسیرهای تغییردهنده، quiescence و منع writerهای خارج از repository.
-8. **Operations:** پیکربندی backup/restore، updater، health checks و logging بدون افشای مسیر/secret.
+1. **Installer/bootstrap:** ایجاد مسیرهای خصوصی، شناسهٔ پایدار منو و مدیر اولیه؛ این بخش و منوی اولیه به Core متصل شده‌اند.
+2. **Identity/session/access:** ورود/خروج، نشست host-only، CSRF و rate limit پیاده‌سازی شده‌اند؛ تست خودکار دارند.
+3. **HTTP adapter:** routeهای پنل به MenuManagement/MenuQueries متصل‌اند؛ تمام writeها سمت سرور احراز هویت و CSRF می‌شوند.
+4. **Public menu publisher:** سند Guest UI از مسیر فقط‌خواندنی منتشر می‌شود؛ مهمان هیچ write endpoint ندارد.
+5. **Media ingress/delivery:** آپلود JPEG/PNG/WebP با MIME واقعی، محدودیت حجم/ابعاد، ذخیرهٔ خصوصی و ارائه فقط برای رسانهٔ ارجاع‌شده به آیتم فعال پیاده‌سازی شده است.
+6. **Retention scheduler:** دستور CLI اجرای MediaRetentionCleanup آماده است؛ پیکربندی cron روزانه توسط میزبان هنوز باقی است.
+7. **Maintenance enforcement:** بررسی maintenance marker روی همهٔ مسیرهای تغییردهنده، quiescence و منع writerهای خارج از repository هنوز باقی است.
+8. **Operations:** backup/restore و updater عملیاتی، health checks و logging امن هنوز باقی‌اند.
 
 ## ذخیره‌سازی فایل‌محور
 
@@ -31,3 +31,34 @@ Core پیاده‌سازی‌های FileMenuRepository، FileMediaStorage و Fil
 ## خارج از محدوده
 
 OTP provider، tenant provisioning/isolation اجرایی، جواز و بررسی انسانی، super-admin و زیرساخت Cloud.
+
+## وضعیت پیاده‌سازی فعلی — 2026-12-20
+
+### اتصال HTTP و احراز هویت
+- `/login` ورود مدیر را با AdminAuthenticator، نشست امن، CSRF و محدودکنندهٔ تلاش‌های ناموفق انجام می‌دهد.
+- `/admin` فقط برای نشست مدیر قابل دسترسی است.
+- `GET /api/merchant/menu` snapshot پنل را فقط برای مدیر برمی‌گرداند.
+- `POST /api/merchant/action` عملیات تغییر منو را فقط با نشست معتبر و CSRF token اجرا می‌کند.
+- `GET /menu.json` سند عمومی مهمان را بدون نشست ارائه می‌کند؛ فقط دسته‌ها و آیتم‌های فعال را برمی‌گرداند. یادداشت مهمان همچنان محلی است.
+- منوی اولیه با شناسهٔ تصادفی پایدار در زمان نصب ساخته می‌شود و تمام عملیات از MenuManagement/MenuQueries و FileMenuRepository نسخهٔ Core استفاده می‌کنند.
+
+### اتصال UI مشترک
+- `frontend/src/host-main.tsx` مستقیماً App و GuestMenu را از مسیر Composer vendor import می‌کند؛ هیچ سورس Core در این مخزن کپی نشده است.
+- `frontend/src/host-adapter.ts` قرارداد دقیق MerchantPanelAdapter را به API میزبان متصل می‌کند.
+- build با Vite در CI انجام می‌شود و manifest در `public/assets/build/.vite/manifest.json` قرار می‌گیرد؛ PHP manifest را می‌خواند تا asset URLها را با base path نصب تولید کند.
+- Node روی هاست هدف لازم نیست؛ فقط خروجی build باید در بستهٔ نصب قرار بگیرد.
+- npm lockfile در CI تولید و به‌صورت artifact نگه‌داری می‌شود؛ commit lockfile نهایی هنوز باز است.
+
+### محدودیت‌های باقی‌مانده
+- زمان‌بندی واقعی روزانه برای MediaRetentionCleanup هنوز توسط cron میزبان باید تنظیم شود.
+- backup/restore عملیاتی و enforcement کامل maintenance هنوز باقی‌اند.
+- build artifact و تست CI، تست دستی روی هاست واقعی یا مجوز انتشار محسوب نمی‌شوند.
+
+### رسانه و retention — وضعیت فعلی
+- آپلود مدیر از مسیر `POST /api/merchant/media` با نشست مدیر و CSRF انجام می‌شود.
+- فقط JPEG/PNG/WebP با MIME واقعی تأییدشده، حداکثر ۵ مگابایت و ابعاد محدود پذیرفته می‌شود؛ Core FileMediaStorage دوباره نوع واقعی و اندازه را بررسی می‌کند.
+- فایل‌ها در مسیر خصوصی خارج از web root ذخیره می‌شوند؛ مرجع رسانه opaque است.
+- `GET /media?ref=...` فقط رسانه‌ای را ارائه می‌کند که به آیتم فعال در دستهٔ فعال منوی جاری ارجاع داشته باشد؛ دسترسی مستقیم به media reference استفاده‌نشده یا غیرفعال 404 می‌دهد.
+- پنل یک ابزار کوچک بارگذاری تصویر دارد؛ شناسهٔ تولیدشده را می‌توان در فیلد شناسهٔ رسانهٔ آیتم منو وارد کرد.
+- دستور `php bin/cleanup-media.php`، Core `MediaRetentionCleanup::run()` را با همان FileMenuRepository و FileMediaStorage اجرا می‌کند. اجرای روزانه باید توسط cron میزبان پیکربندی شود؛ در این مرحله cron واقعی ایجاد نشده است.
+- تست `tests/media-flow.php` مسیر CSRF، upload، MIME، URL مهمان، public delivery، عدم دسترسی به رسانهٔ بدون ارجاع و حفظ رسانه در پنجرهٔ retention را پوشش می‌دهد.
