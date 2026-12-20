@@ -21,7 +21,8 @@ $startInstallerSession = static function (string $basePath): void {
         throw new RuntimeException('Unable to apply secure session settings.');
     }
 
-    $secure = isset($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off' && (string) $_SERVER['HTTPS'] !== '';
+    $httpsValue = isset($_SERVER['HTTPS']) ? strtolower((string) $_SERVER['HTTPS']) : '';
+    $secure = $httpsValue !== '' && $httpsValue !== 'off' && $httpsValue !== '0';
     session_set_cookie_params([
         'lifetime' => 0,
         'path' => $basePath === '' ? '/' : $basePath,
