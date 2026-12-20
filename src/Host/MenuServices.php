@@ -6,6 +6,8 @@ namespace MenuMania\Free\Host;
 
 use MenuMania\FreeCore\Application\MenuManagement;
 use MenuMania\FreeCore\Application\MenuQueries;
+use MenuMania\FreeCore\Application\MediaRetentionCleanup;
+use MenuMania\FreeCore\Infrastructure\Filesystem\FileMediaStorage;
 use MenuMania\FreeCore\Contract\MenuConcurrencyException;
 use MenuMania\FreeCore\Domain\Menu;
 use MenuMania\FreeCore\Infrastructure\Filesystem\FileMenuRepository;
@@ -17,6 +19,7 @@ final class MenuServices
     private FileMenuRepository $repository;
     private MenuManagement $management;
     private MenuQueries $queries;
+    private FileMediaStorage $mediaStorage;
 
     public function __construct(string $dataDirectory)
     {
@@ -70,11 +73,32 @@ final class MenuServices
             }
         }
 
+        $mediaDirectory = $dataDirectory . DIRECTORY_SEPARATOR . 'media';
+        if (is_link($mediaDirectory)) {
+            throw new RuntimeException('The media storage directory must not be a symbolic link.');
+        }
+        if (!is_dir($mediaDirectory) && !@mkdir($mediaDirectory, 0700)) {
+            throw new RuntimeException('The media storage directory could not be created.');
+        }
+        if (!is_dir($mediaDirectory) || !@chmod($mediaDirectory, 0700)) {
+            throw new RuntimeException('The media storage directory is not safely writable.');
+        }
+
         $ids = new RandomIdGenerator();
+        $clock = new SystemClock();
+        $mediaStorage = new FileMediaStorage(
+            $mediaDirectory,
+            $ids,
+            5 * 1024 * 1024,
+            ['image/jpeg', 'image/png', 'image/webp'],
+            $repository,
+            $clock
+        );
         $this->menuId = $menuId;
         $this->repository = $repository;
         $this->management = new MenuManagement($repository, $ids);
         $this->queries = new MenuQueries($repository);
+        $this->mediaStorage = $mediaStorage;
     }
 
     public function menuId(): string
@@ -90,5 +114,15 @@ final class MenuServices
     public function queries(): MenuQueries
     {
         return $this->queries;
+    }
+
+    public function mediaStorage(): FileMediaStorage
+    {
+        return $this->mediaStorage;
+    }
+
+    public function cleanupMedia(): int
+    {
+        return (new MediaRetentionCleanup($this->repository, $this->mediaStorage, new SystemClock()))->run();
     }
 }
