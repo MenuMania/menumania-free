@@ -60,9 +60,12 @@ OTP provider، tenant provisioning/isolation اجرایی، جواز و بررس
 
 ### Updater — برش اولیهٔ layout
 - دستور `php bin/updater-preflight.php` فقط layout خصوصی `var/updater/releases`، `var/updater/staging`، `var/updater/active` و `var/updater-control` را provision/بررسی می‌کند؛ مسیر واقعی از `MENUMANIA_DATA_DIR` می‌آید و باید خارج از web root باشد.
+- `public/index.php` نقش front controller پایدار دارد: در نبود active pointer به اجرای flat فعلی ادامه می‌دهد؛ در صورت وجود pointer، آن را با Core `FileReleaseManager` اعتبارسنجی کرده و فقط `public/index.php` داخل release تغییرناپذیر را dispatch می‌کند. pointer خراب، release tree ناامن یا entrypoint نامعتبر fail-closed و HTTP 503 است.
+- درخواست‌های `/assets/*` از front controller عبور می‌کنند تا assetها از release فعال خوانده شوند؛ resolver فقط فایل‌های regular زیر `public/assets` و پسوندهای صریح CSS/JS/JSON/image/font را می‌پذیرد، traversal و symlink رد می‌شود. قبل از فعال‌سازی، assetهای flat فعلی از همان مسیر stable ارائه می‌شوند.
+- dispatch نسخه‌دار، path/base path درخواست را تغییر نمی‌دهد؛ `Request::fromGlobals()` همچنان `SCRIPT_NAME` ورودی پایدار را می‌بیند و نصب در زیرشاخه حفظ می‌شود. هیچ route update یا activation ایجاد نشده است.
 - preflight قابلیت ایجاد و جایگزینی atomic symlink را با فایل‌های موقت آزمایش و پاک‌سازی می‌کند؛ pointer فعال واقعی را نمی‌سازد یا تغییر نمی‌دهد.
 - کلید عمومی trusted از متغیر محیطی `MENUMANIA_UPDATER_PUBLIC_KEY` به‌صورت Base64 فقط از نظر شکل/طول بررسی می‌شود؛ این مرحله هنوز آن را به verifier متصل نمی‌کند.
-- اجرای update عمداً در دسترس نیست؛ نصب‌های فعلی flat هستند و تا طراحی bootstrap پایدار و adapterهای کامل migration/backup/health، نباید به Coordinator متصل شوند.
+- اجرای update عمداً در دسترس نیست؛ bootstrap فقط release pointer موجود را resolve/dispatch می‌کند. نصب flat تا زمان activation مجاز و امن باقی می‌ماند؛ adapterهای کامل migration/backup/health و trust هنوز لازم‌اند.
 
 ### محدودیت‌های باقی‌مانده
 - زمان‌بندی واقعی روزانه برای MediaRetentionCleanup هنوز باید توسط cron میزبان تنظیم شود.
