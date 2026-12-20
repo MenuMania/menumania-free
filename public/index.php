@@ -13,6 +13,7 @@ use MenuMania\Free\Host\MerchantApiController;
 use MenuMania\Free\Host\PublicMenuController;
 use MenuMania\Free\Host\MediaUploadController;
 use MenuMania\Free\Host\PublicMediaController;
+use MenuMania\Free\Host\MenuBackupController;
 
 require dirname(__DIR__) . '/bootstrap.php';
 
