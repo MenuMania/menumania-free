@@ -21,7 +21,7 @@ final class LoginController
     {
         AdminSession::start($request->basePath(), $this->isHttps());
         if (AdminSession::isAuthenticated()) {
-            return $this->redirect($request->basePath() . '/');
+            return $this->redirect($request->basePath() . '/admin');
         }
 
         if ($request->method() === 'GET') {
