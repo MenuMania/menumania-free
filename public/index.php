@@ -11,6 +11,8 @@ use MenuMania\Free\Security\AdminSession;
 use MenuMania\Free\Host\MenuServices;
 use MenuMania\Free\Host\MerchantApiController;
 use MenuMania\Free\Host\PublicMenuController;
+use MenuMania\Free\Host\MediaUploadController;
+use MenuMania\Free\Host\PublicMediaController;
 
 require dirname(__DIR__) . '/bootstrap.php';
 
@@ -242,6 +244,54 @@ try {
 
     $router->add('POST', '/logout', static function (Request $request) use ($loginController): Response {
         return $loginController->logout($request);
+    });
+
+    $router->add('POST', '/api/merchant/media', static function (Request $request) use ($getMenuServices): Response {
+        $upload = $_FILES['media'] ?? null;
+        if (
+            !is_array($upload)
+            || !isset($upload['error'], $upload['tmp_name'], $upload['size'])
+            || !is_int($upload['error'])
+            || $upload['error'] !== UPLOAD_ERR_OK
+            || !is_string($upload['tmp_name'])
+            || !is_uploaded_file($upload['tmp_name'])
+            || !is_int($upload['size'])
+            || $upload['size'] < 1
+            || $upload['size'] > 5 * 1024 * 1024
+        ) {
+            return new Response('Invalid Upload', 400, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        }
+
+        $actualSize = filesize($upload['tmp_name']);
+        if ($actualSize === false || $actualSize !== $upload['size'] || $actualSize > 5 * 1024 * 1024) {
+            return new Response('Invalid Upload Size', 400, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        }
+
+        $contents = file_get_contents($upload['tmp_name']);
+        if (!is_string($contents) || strlen($contents) !== $actualSize) {
+            return new Response('Invalid Upload Content', 400, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        }
+
+        $detector = new finfo(FILEINFO_MIME_TYPE);
+        $mediaType = $detector->file($upload['tmp_name']);
+        if (!is_string($mediaType) || !in_array($mediaType, ['image/jpeg', 'image/png', 'image/webp'], true)) {
+            return new Response('Unsupported Media Type', 415, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        }
+
+        try {
+            return (new MediaUploadController($getMenuServices()))->store($request, $contents, $mediaType);
+        } catch (Throwable $exception) {
+            return new Response('Service Unavailable', 503, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        }
+    });
+
+    $router->add('GET', '/media', static function (Request $request) use ($getMenuServices): Response {
+        $reference = isset($_GET['ref']) && is_string($_GET['ref']) ? $_GET['ref'] : '';
+        try {
+            return (new PublicMediaController($getMenuServices()))->serve($request, $reference);
+        } catch (Throwable $exception) {
+            return new Response('Not Found', 404, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        }
     });
 
     $router->add('GET', '/menu.json', static function (Request $request) use ($getMenuServices): Response {
