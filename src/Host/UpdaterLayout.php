@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace MenuMania\\Free\\Host;
+namespace MenuMania\Free\Host;
 
-use MenuMania\\FreeCore\\Updater\\Infrastructure\\Filesystem\\FileReleaseManager;
+use MenuMania\FreeCore\Updater\Infrastructure\Filesystem\FileReleaseManager;
 use RuntimeException;
 
 /**
