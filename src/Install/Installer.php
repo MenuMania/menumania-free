@@ -97,6 +97,7 @@ final class Installer
                 'schema_version' => 1,
                 'username' => $username,
                 'password_hash' => password_hash($password, PASSWORD_DEFAULT),
+                'menu_id' => bin2hex(random_bytes(16)),
                 'created_at' => gmdate('c'),
             ];
             $json = json_encode($record, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n";
