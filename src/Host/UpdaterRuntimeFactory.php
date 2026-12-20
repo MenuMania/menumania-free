@@ -33,7 +33,7 @@ final class UpdaterRuntimeFactory
 
         return new UpdaterRuntime(
             $manifestVerifier,
-            new ZipPackageArchiveReader($layout->stagingDirectory()),
+            new ZipPackageArchiveReader($controlDirectory),
             new PackageArchiveValidator(),
             $layout->releaseManager(),
             new FileUpdaterLock($controlDirectory),
