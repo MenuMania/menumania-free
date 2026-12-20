@@ -10,7 +10,7 @@
 - این نسخه به tag ثابت v0.1.0 اشاره دارد؛ tag روی commit aae39d9ae27c9e5c1feffedc7ccbcc4a4b56095f ایجاد و از طریق GitHub Actions تأیید شده است.
 - وابستگی به main، dev-main یا branch شناور ممنوع است.
 - هیچ source copy یا vendor کردن دستی کد Core انجام نمی‌شود؛ Composer مسئول دریافت dependency است.
-- bootstrap.php ابتدا Composer autoloader را بارگذاری می‌کند و سپس autoloader محلی میزبان را ثبت می‌کند.
+- `src/bootstrap.php` ابتدا Composer autoloader را بارگذاری می‌کند و سپس autoloader محلی میزبان را ثبت می‌کند؛ `bootstrap.php` ریشه فقط wrapper سازگار برای همین فایل است تا bootstrap در بستهٔ release زیر allowlist `src/` قرار گیرد.
 - تست tests/core-integration.php وجود و autoload شدن کلاس‌های اصلی Application و file adapterهای Core را بررسی می‌کند.
 
 ## نیازمندی‌های میزبان
@@ -65,12 +65,14 @@ OTP provider، tenant provisioning/isolation اجرایی، جواز و بررس
 - dispatch نسخه‌دار، path/base path درخواست را تغییر نمی‌دهد؛ `Request::fromGlobals()` همچنان `SCRIPT_NAME` ورودی پایدار را می‌بیند و نصب در زیرشاخه حفظ می‌شود. هیچ route update یا activation ایجاد نشده است.
 - preflight قابلیت ایجاد و جایگزینی atomic symlink را با فایل‌های موقت آزمایش و پاک‌سازی می‌کند؛ pointer فعال واقعی را نمی‌سازد یا تغییر نمی‌دهد.
 - `TrustedUpdaterPublicKey` کلید را فقط از `MENUMANIA_UPDATER_PUBLIC_KEY` می‌خواند؛ Base64 باید canonical باشد و پس از decode دقیقاً اندازهٔ کلید عمومی Ed25519 را داشته باشد. نبود کلید یا sodium باعث توقف fail-closed می‌شود؛ کلید خصوصی تولید/ذخیره نمی‌شود.
-- `UpdaterRuntimeFactory` verifier امضای Core، ZIP snapshot reader با دایرکتوری خصوصی `updater-control`، archive validator، `FileReleaseManager`، `FileUpdaterLock`، `FileUpdaterJournal` و `FileMaintenanceGate` را ترکیب می‌کند. ساخت runtime هیچ lock، journal، marker، package snapshot یا active pointer ایجاد/تغییر نمی‌دهد.
-- این runtime عمداً `UpdaterCoordinator` را ارائه نمی‌کند؛ تا وقتی adapterهای واقعی backup/restore، data-schema، migration و health و allowlist ثابت package آماده و آزموده نشده‌اند، update/recovery نباید قابل فراخوانی باشد.
+- `UpdaterPackagePathPolicy` allowlist ثابت Core را فقط به `public/`، `src/` و `vendor/` محدود می‌کند؛ package نمی‌تواند فایل ریشه، config، داده، media، backup، log یا updater-control را جایگزین کند. چون Core v0.1.0 فقط directory-prefix می‌پذیرد، bootstrap اجرایی در `src/bootstrap.php` قرار گرفته و `bootstrap.php` ریشه wrapper نصب flat باقی مانده است.
+- `SelfHostReleaseHealthChecker` نسخهٔ مسیر release، private release directory و فایل‌های ضروری `public/index.php`، `src/bootstrap.php` و `vendor/autoload.php` و host entry classes را فقط از نظر ساختاری بررسی می‌کند؛ هیچ PHP package را اجرا یا دادهٔ پایدار را لمس نمی‌کند.
+- `UpdaterRuntimeFactory` verifier امضای Core، ZIP snapshot reader با دایرکتوری خصوصی `updater-control`، archive validator، `FileReleaseManager`، `FileUpdaterLock`، `FileUpdaterJournal` و `FileMaintenanceGate` را ترکیب می‌کند و health checker/allowlist را نیز به‌صورت خصوصی نگه می‌دارد. ساخت runtime هیچ lock، journal، marker، package snapshot یا active pointer ایجاد/تغییر نمی‌دهد.
+- این runtime عمداً `UpdaterCoordinator` را ارائه نمی‌کند؛ adapterهای واقعی backup/restore، data-schema و migration هنوز آماده نیستند، بنابراین update/recovery نباید قابل فراخوانی باشد.
 
 ### محدودیت‌های باقی‌مانده
 - زمان‌بندی واقعی روزانه برای MediaRetentionCleanup هنوز باید توسط cron میزبان تنظیم شود.
-- adapterهای واقعی migration/backup/schema/health، allowlist نهایی package و اتصال کنترل‌شدهٔ Coordinator هنوز باقی‌اند؛ update/recovery در دسترس نیست.
+- adapterهای واقعی migration/backup/schema و اتصال کنترل‌شدهٔ Coordinator هنوز باقی‌اند؛ update/recovery در دسترس نیست.
 - build artifact و تست CI، تست دستی روی هاست واقعی یا مجوز انتشار محسوب نمی‌شوند.
 
 ### رسانه و retention — وضعیت فعلی
