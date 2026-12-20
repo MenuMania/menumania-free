@@ -7,7 +7,7 @@ Options -Indexes -MultiViews
     RewriteCond %{ENV:REDIRECT_STATUS} ^$
     RewriteRule ^(?:public)(?:/|$) - [F,L,NC]
     RewriteRule ^(?:README\.md|AGENTS\.md|LICENSE|composer\.(?:json|lock)|bootstrap\.php|\.gitignore)$ - [F,L,NC]
-    RewriteRule ^assets/(.*)$ public/assets/$1 [L]
+    RewriteRule ^assets/(.+)$ public/index.php?__menumania_asset=$1 [QSA,L]
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteRule ^ index.php [QSA,L]
