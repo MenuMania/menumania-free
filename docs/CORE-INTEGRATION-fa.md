@@ -31,3 +31,25 @@ Core پیاده‌سازی‌های FileMenuRepository، FileMediaStorage و Fil
 ## خارج از محدوده
 
 OTP provider، tenant provisioning/isolation اجرایی، جواز و بررسی انسانی، super-admin و زیرساخت Cloud.
+
+## وضعیت پیاده‌سازی فعلی — 2026-12-20
+
+### اتصال HTTP و احراز هویت
+- `/login` ورود مدیر را با AdminAuthenticator، نشست امن، CSRF و محدودکنندهٔ تلاش‌های ناموفق انجام می‌دهد.
+- `/admin` فقط برای نشست مدیر قابل دسترسی است.
+- `GET /api/merchant/menu` snapshot پنل را فقط برای مدیر برمی‌گرداند.
+- `POST /api/merchant/action` عملیات تغییر منو را فقط با نشست معتبر و CSRF token اجرا می‌کند.
+- `GET /menu.json` سند عمومی مهمان را بدون نشست ارائه می‌کند؛ فقط دسته‌ها و آیتم‌های فعال را برمی‌گرداند. یادداشت مهمان همچنان محلی است.
+- منوی اولیه با شناسهٔ تصادفی پایدار در زمان نصب ساخته می‌شود و تمام عملیات از MenuManagement/MenuQueries و FileMenuRepository نسخهٔ Core استفاده می‌کنند.
+
+### اتصال UI مشترک
+- `frontend/src/host-main.tsx` مستقیماً App و GuestMenu را از مسیر Composer vendor import می‌کند؛ هیچ سورس Core در این مخزن کپی نشده است.
+- `frontend/src/host-adapter.ts` قرارداد دقیق MerchantPanelAdapter را به API میزبان متصل می‌کند.
+- build با Vite در CI انجام می‌شود و manifest در `public/assets/build/.vite/manifest.json` قرار می‌گیرد؛ PHP manifest را می‌خواند تا asset URLها را با base path نصب تولید کند.
+- Node روی هاست هدف لازم نیست؛ فقط خروجی build باید در بستهٔ نصب قرار بگیرد.
+- npm lockfile در CI تولید و به‌صورت artifact نگه‌داری می‌شود؛ commit lockfile نهایی هنوز باز است.
+
+### محدودیت‌های باقی‌مانده
+- media upload و media delivery route هنوز وجود ندارد؛ در سند مهمان `imageUrl` فعلاً null است.
+- اجرای زمان‌بندی‌شدهٔ MediaRetentionCleanup، backup/restore عملیاتی و enforcement کامل maintenance هنوز باقی‌اند.
+- build artifact و تست CI، تست دستی روی هاست واقعی یا مجوز انتشار محسوب نمی‌شوند.
