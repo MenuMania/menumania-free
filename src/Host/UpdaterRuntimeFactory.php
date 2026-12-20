@@ -44,6 +44,8 @@ final class UpdaterRuntimeFactory
             new FileUpdaterLock($controlDirectory),
             new FileMaintenanceGate($controlDirectory, $clock, $quiescence),
             new FileUpdaterJournal($controlDirectory),
+            new SelfHostReleaseHealthChecker(),
+            UpdaterPackagePathPolicy::allowedPathPrefixes(),
             $clock
         );
     }
