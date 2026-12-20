@@ -59,7 +59,7 @@ final class LoginController
 
             $limiter->reset($identity);
             AdminSession::login($username);
-            return $this->redirect($request->basePath() . '/');
+            return $this->redirect($request->basePath() . '/admin');
         } catch (RuntimeException $exception) {
             return new Response('ورود در حال حاضر امکان‌پذیر نیست.', 503);
         }
