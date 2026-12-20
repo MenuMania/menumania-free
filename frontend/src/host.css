@@ -13,3 +13,67 @@
   font: inherit;
   cursor: pointer;
 }
+
+.host-media-upload {
+  position: fixed;
+  inset-block-end: 1rem;
+  inset-inline-start: 1rem;
+  z-index: 25;
+  width: min(22rem, calc(100vw - 2rem));
+  padding: .8rem 1rem;
+  border: 1px solid #d9dce2;
+  border-radius: .9rem;
+  background: #fff;
+  color: #242832;
+  box-shadow: 0 8px 28px rgb(0 0 0 / 12%);
+  font: inherit;
+}
+.host-media-upload summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.host-media-upload form,
+.host-media-result {
+  display: grid;
+  gap: .6rem;
+  margin-top: .8rem;
+}
+.host-media-upload input[type="file"],
+.host-media-result input {
+  max-width: 100%;
+  font: inherit;
+}
+.host-media-upload button {
+  justify-self: start;
+  border: 0;
+  border-radius: .5rem;
+  padding: .55rem .9rem;
+  background: #252b36;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.host-media-upload button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+.host-media-upload p {
+  margin: .4rem 0 0;
+  font-size: .85rem;
+  overflow-wrap: anywhere;
+}
+.host-logout {
+  position: fixed;
+  inset-block-start: 1rem;
+  inset-inline-end: 1rem;
+  z-index: 20;
+}
+.host-logout button {
+  border: 1px solid #d9dce2;
+  border-radius: 999px;
+  padding: .55rem 1rem;
+  background: #fff;
+  color: #242832;
+  font: inherit;
+  cursor: pointer;
+}
