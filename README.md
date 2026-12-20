@@ -62,4 +62,6 @@ CI پروژه تست PHP 8.0 تا 8.3 را اجرا می‌کند. تست‌ها
 - پیش از هر Release یا انتشار عمومی جدید، کار متوقف می‌شود تا مالک روش بازبینی امنیتی نهایی را تعیین کند.
 - هیچ tag، Release، deployment، DNS یا هزینه‌ای بدون تأیید جداگانهٔ مالک انجام نمی‌شود.
 
+جزئیات adapterها و ترتیب اتصال در [سند اتصال Core](docs/CORE-INTEGRATION-fa.md) آمده است.
+
 برنامه و تصمیم‌های الزام‌آور در [Issue مادر Self-host](https://github.com/MenuMania/menumania-free/issues/8) و [نقشهٔ معماری Core](https://github.com/MenuMania/menumania-free-core/issues/16) ثبت شده‌اند.
