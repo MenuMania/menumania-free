@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- افزودن آپلود امن تصویر با نشست مدیر/CSRF، allowlist نوع واقعی، محدودیت حجم و ابعاد و ارائهٔ عمومی فقط برای تصاویر ارجاع‌شده در آیتم فعال.
+- افزودن دستور CLI اجرای MediaRetentionCleanup با repository و media storage مشترک Core.
 - اتصال مستقیم پنل کافه و منوی مهمان Core از Composer به build میزبان Vite؛ بدون کپی سورس UI.
 - افزودن host adapter برای MerchantPanelAdapter و API امن مدیریت دسته‌ها، آیتم‌ها، ترتیب و وضعیت موجودی.
 - افزودن endpoint عمومی `/menu.json` با خروجی Guest UI و فیلتر سمت سرور برای محتوای فعال.
