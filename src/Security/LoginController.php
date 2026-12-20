@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace MenuMania\\Free\\Security;
+namespace MenuMania\Free\Security;
 
-use MenuMania\\Free\\Http\\Request;
-use MenuMania\\Free\\Http\\Response;
+use MenuMania\Free\Http\Request;
+use MenuMania\Free\Http\Response;
 use RuntimeException;
 
 final class LoginController
