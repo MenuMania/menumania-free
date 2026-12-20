@@ -59,9 +59,13 @@ try {
         'A legacy installation without updater directories must keep its flat entrypoint.'
     );
 
+    $outsideAsset = $root . DIRECTORY_SEPARATOR . 'outside.css';
+    file_put_contents($outsideAsset, 'outside');
+    symlink($outsideAsset, $public . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'linked.css');
     $legacyAsset = ActiveReleaseBootstrap::assetFile(null, $public, 'legacy.css');
     activeReleaseAssert(is_string($legacyAsset) && file_get_contents($legacyAsset) === 'legacy', 'Legacy assets must remain available through the stable asset route.');
     activeReleaseAssert(ActiveReleaseBootstrap::assetFile(null, $public, '../private.txt') === null, 'Asset traversal must be rejected.');
+    activeReleaseAssert(ActiveReleaseBootstrap::assetFile(null, $public, 'linked.css') === null, 'Symbolic-link assets must be rejected.');
     activeReleaseAssert(ActiveReleaseBootstrap::assetContentType('app.css') === 'text/css; charset=UTF-8', 'CSS content type must be stable.');
     activeReleaseAssert(ActiveReleaseBootstrap::assetContentType('payload.php') === null, 'Executable assets must not be served.');
 
@@ -71,9 +75,15 @@ try {
     $manager = $layout->releaseManager();
     $staging = $manager->createStagingDirectory('1.0.0');
     mkdir($staging . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'build', 0700, true);
-    file_put_contents($staging . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'index.php', '<?php echo "release";');
-    file_put_contents($staging . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'app.css', 'release-css');
-    file_put_contents($staging . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'build' . DIRECTORY_SEPARATOR . 'app.js', 'release-js');
+    $releaseIndex = $staging . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'index.php';
+    $releaseCss = $staging . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'app.css';
+    $releaseJs = $staging . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'build' . DIRECTORY_SEPARATOR . 'app.js';
+    file_put_contents($releaseIndex, '<?php echo "release";');
+    file_put_contents($releaseCss, 'release-css');
+    file_put_contents($releaseJs, 'release-js');
+    chmod($releaseIndex, 0600);
+    chmod($releaseCss, 0600);
+    chmod($releaseJs, 0600);
     $release = $manager->promoteStagingDirectory($staging, '1.0.0');
     $manager->activate($release);
 
@@ -94,7 +104,9 @@ try {
 
     $badStaging = $manager->createStagingDirectory('2.0.0');
     mkdir($badStaging . DIRECTORY_SEPARATOR . 'public', 0700, true);
-    file_put_contents($badStaging . DIRECTORY_SEPARATOR . 'README.txt', 'no front controller');
+    $badReadme = $badStaging . DIRECTORY_SEPARATOR . 'README.txt';
+    file_put_contents($badReadme, 'no front controller');
+    chmod($badReadme, 0600);
     $badRelease = $manager->promoteStagingDirectory($badStaging, '2.0.0');
     $manager->activate($badRelease);
     $badActive = ActiveReleaseBootstrap::resolve($data, $public);
