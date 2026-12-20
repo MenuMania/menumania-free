@@ -174,8 +174,11 @@ final class UpdaterLayout
         if (!is_dir($path) && !@mkdir($path, 0700)) {
             throw new RuntimeException('A private updater directory could not be created.');
         }
+        if (!@chmod($path, 0700)) {
+            throw new RuntimeException('A private updater directory could not be secured.');
+        }
         $real = self::assertPrivateDirectory($path, true);
-        if (dirname($real) !== $parent || !@chmod($real, 0700)) {
+        if (dirname($real) !== $parent) {
             throw new RuntimeException('A private updater directory has an unsafe location or permissions.');
         }
         clearstatcache(true, $real);
