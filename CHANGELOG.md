@@ -2,8 +2,9 @@
 
 ## Unreleased
 
+- اتصال Composer به بستهٔ menumania/free-core با نسخهٔ دقیق 0.1.0 (tag ثابت v0.1.0).
+- بارگذاری Composer autoloader در bootstrap میزبان و افزودن تست خودکار برای autoload کلاس‌های اصلی Core.
 - هم‌راستاسازی Self-host به‌عنوان deployment profile و host adapter برای Core؛ جلوگیری از بازپیاده‌سازی منطق و UI مشترک.
-- مستندسازی وابستگی آینده به tag ثابت Core؛ تا تأیید مالک و ایجاد tag نسخه‌دار، integration Composer متوقف می‌ماند.
 - افزودن اسکلت مستقل PHP 8 با autoload سازگار با PSR-4.
 - افزودن Request، Response و Router با پشتیبانی از نصب در زیرشاخه و headerهای امنیتی پایه.
 - افزودن صفحهٔ پایهٔ فارسی RTL و قواعد Apache برای محافظت از فایل‌های داخلی.
