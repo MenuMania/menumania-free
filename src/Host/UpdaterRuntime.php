@@ -18,7 +18,7 @@ use MenuMania\FreeCore\Updater\SignedPackageManifestVerifier;
  *
  * The dependencies stay private: this class intentionally exposes no lock,
  * journal, maintenance, release, archive, coordinator, update or recovery API.
- * Host migration/backup/schema/health adapters are not ready yet.
+ * Migration, backup and data-schema adapters are not ready yet.
  */
 final class UpdaterRuntime
 {
@@ -29,6 +29,9 @@ final class UpdaterRuntime
     private UpdaterLock $lock;
     private MaintenanceGate $maintenanceGate;
     private UpdaterJournal $journal;
+    private ReleaseHealthChecker $healthChecker;
+    /** @var string[] */
+    private array $allowedPathPrefixes;
     private Clock $clock;
 
     public function __construct(
@@ -39,6 +42,8 @@ final class UpdaterRuntime
         UpdaterLock $lock,
         MaintenanceGate $maintenanceGate,
         UpdaterJournal $journal,
+        ReleaseHealthChecker $healthChecker,
+        array $allowedPathPrefixes,
         Clock $clock
     ) {
         $this->manifestVerifier = $manifestVerifier;
@@ -48,6 +53,8 @@ final class UpdaterRuntime
         $this->lock = $lock;
         $this->maintenanceGate = $maintenanceGate;
         $this->journal = $journal;
+        $this->healthChecker = $healthChecker;
+        $this->allowedPathPrefixes = $allowedPathPrefixes;
         $this->clock = $clock;
     }
 
