@@ -1,0 +1,71 @@
+{
+    "_readme": [
+        "This file locks the dependencies of your project to a known state",
+        "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
+        "This file is @generated automatically"
+    ],
+    "content-hash": "b7b2b892d0991c3ee966a37c0a8b2dda",
+    "packages": [
+        {
+            "name": "menumania/free-core",
+            "version": "v0.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/MenuMania/menumania-free-core.git",
+                "reference": "aae39d9ae27c9e5c1feffedc7ccbcc4a4b56095f"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/MenuMania/menumania-free-core/zipball/aae39d9ae27c9e5c1feffedc7ccbcc4a4b56095f",
+                "reference": "aae39d9ae27c9e5c1feffedc7ccbcc4a4b56095f",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.0"
+            },
+            "require-dev": {
+                "phpstan/phpstan": "^1.12",
+                "phpunit/phpunit": "^9.6"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "MenuMania\\FreeCore\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "MenuMania\\FreeCore\\Tests\\": "tests/"
+                }
+            },
+            "scripts": {
+                "test": [
+                    "phpunit"
+                ],
+                "analyse": [
+                    "phpstan analyse --no-progress"
+                ]
+            },
+            "license": [
+                "AGPL-3.0-only"
+            ],
+            "description": "The host-agnostic MenuMania Core platform with shared domain, application workflows, merchant and guest UI, and replaceable infrastructure adapters",
+            "support": {
+                "source": "https://github.com/MenuMania/menumania-free-core/tree/v0.1.0",
+                "issues": "https://github.com/MenuMania/menumania-free-core/issues"
+            },
+            "time": "2026-12-20T08:25:35+00:00"
+        }
+    ],
+    "packages-dev": [],
+    "aliases": [],
+    "minimum-stability": "stable",
+    "stability-flags": {},
+    "prefer-stable": false,
+    "prefer-lowest": false,
+    "platform": {
+        "php": "^8.0"
+    },
+    "platform-dev": {},
+    "plugin-api-version": "2.11.0"
+}
