@@ -15,14 +15,14 @@
 
 ## نیازمندی‌های میزبان
 
-1. **Installer/bootstrap:** ایجاد مسیرهای خصوصی و ساخت identity اولیه؛ فایل مدیر فعلی صرفاً bootstrap موقت است و باید به adapter هویت/احراز هویت میزبان متصل شود.
-2. **Identity/session/access:** login/logout، session host-only، CSRF، authorization و scope نصب تک‌کافه.
-3. **HTTP adapter:** اتصال routeها به Application use cases و Queryها؛ مهمان فقط read عمومی دارد.
-4. **Public menu publisher:** تولید/انتشار schema عمومی مورد انتظار Guest UI، بدون write از مسیر مهمان.
-5. **Media ingress/delivery:** allowlist MIME و تشخیص نوع واقعی، محدودیت حجم، نام‌گذاری opaque، ذخیرهٔ خصوصی و ارائهٔ امن رسانه از طریق route کنترل‌شده.
-6. **Retention scheduler:** اجرای دوره‌ای MediaRetentionCleanup::run() با همان FileMenuRepository و FileMediaStorage مشترک.
-7. **Maintenance enforcement:** بررسی maintenance marker روی همهٔ مسیرهای تغییردهنده، quiescence و منع writerهای خارج از repository.
-8. **Operations:** پیکربندی backup/restore، updater، health checks و logging بدون افشای مسیر/secret.
+1. **Installer/bootstrap:** ایجاد مسیرهای خصوصی، شناسهٔ پایدار منو و مدیر اولیه؛ این بخش و منوی اولیه به Core متصل شده‌اند.
+2. **Identity/session/access:** ورود/خروج، نشست host-only، CSRF و rate limit پیاده‌سازی شده‌اند؛ تست خودکار دارند.
+3. **HTTP adapter:** routeهای پنل به MenuManagement/MenuQueries متصل‌اند؛ تمام writeها سمت سرور احراز هویت و CSRF می‌شوند.
+4. **Public menu publisher:** سند Guest UI از مسیر فقط‌خواندنی منتشر می‌شود؛ مهمان هیچ write endpoint ندارد.
+5. **Media ingress/delivery:** آپلود JPEG/PNG/WebP با MIME واقعی، محدودیت حجم/ابعاد، ذخیرهٔ خصوصی و ارائه فقط برای رسانهٔ ارجاع‌شده به آیتم فعال پیاده‌سازی شده است.
+6. **Retention scheduler:** دستور CLI اجرای MediaRetentionCleanup آماده است؛ پیکربندی cron روزانه توسط میزبان هنوز باقی است.
+7. **Maintenance enforcement:** بررسی maintenance marker روی همهٔ مسیرهای تغییردهنده، quiescence و منع writerهای خارج از repository هنوز باقی است.
+8. **Operations:** backup/restore و updater عملیاتی، health checks و logging امن هنوز باقی‌اند.
 
 ## ذخیره‌سازی فایل‌محور
 
@@ -50,8 +50,8 @@ OTP provider، tenant provisioning/isolation اجرایی، جواز و بررس
 - npm lockfile در CI تولید و به‌صورت artifact نگه‌داری می‌شود؛ commit lockfile نهایی هنوز باز است.
 
 ### محدودیت‌های باقی‌مانده
-- media upload و media delivery route هنوز وجود ندارد؛ در سند مهمان `imageUrl` فعلاً null است.
-- اجرای زمان‌بندی‌شدهٔ MediaRetentionCleanup، backup/restore عملیاتی و enforcement کامل maintenance هنوز باقی‌اند.
+- زمان‌بندی واقعی روزانه برای MediaRetentionCleanup هنوز توسط cron میزبان باید تنظیم شود.
+- backup/restore عملیاتی و enforcement کامل maintenance هنوز باقی‌اند.
 - build artifact و تست CI، تست دستی روی هاست واقعی یا مجوز انتشار محسوب نمی‌شوند.
 
 ### رسانه و retention — وضعیت فعلی
