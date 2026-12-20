@@ -140,10 +140,13 @@ final class Installer
         $protectionPath = $directory . DIRECTORY_SEPARATOR . '.htaccess';
         $requiredContent = "<IfModule mod_authz_core.c>\n    Require all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\n    Order allow,deny\n    Deny from all\n</IfModule>\n";
 
+        if (is_link($protectionPath)) {
+            throw new RuntimeException('The data directory web protection file must not be a symbolic link.');
+        }
         if (is_file($protectionPath)) {
             $existingContent = file_get_contents($protectionPath);
-            if (!is_string($existingContent) || strpos($existingContent, 'Require all denied') === false || strpos($existingContent, 'Deny from all') === false) {
-                throw new RuntimeException('The data directory web protection file is missing required deny rules.');
+            if (!is_string($existingContent) || trim($existingContent) !== trim($requiredContent)) {
+                throw new RuntimeException('The data directory web protection file must contain only the required deny rules.');
             }
             return;
         }
