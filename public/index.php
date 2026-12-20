@@ -43,11 +43,30 @@ if (!defined('MENUMANIA_ACTIVE_RELEASE_DISPATCH')) {
             $contentType = is_string($assetFile)
                 ? \MenuMania\Free\Host\ActiveReleaseBootstrap::assetContentType($assetFile)
                 : null;
-            $contents = is_string($assetFile) && is_string($contentType)
-                ? @file_get_contents($assetFile)
+            $assetHandle = is_string($assetFile) && is_string($contentType)
+                ? @fopen($assetFile, 'rb')
                 : false;
+            $openedStat = is_resource($assetHandle) ? fstat($assetHandle) : false;
+            clearstatcache(true, is_string($assetFile) ? $assetFile : '');
+            $pathStat = is_string($assetFile) ? @lstat($assetFile) : false;
 
-            if (!is_string($contents) || !is_string($contentType)) {
+            if (
+                !is_resource($assetHandle)
+                || $openedStat === false
+                || $pathStat === false
+                || (($openedStat['mode'] & 0170000) !== 0100000)
+                || (($pathStat['mode'] & 0170000) !== 0100000)
+                || is_link((string) $assetFile)
+                || $openedStat['dev'] !== $pathStat['dev']
+                || $openedStat['ino'] !== $pathStat['ino']
+                || $openedStat['nlink'] !== 1
+                || $pathStat['nlink'] !== 1
+                || (($openedStat['mode'] & 0022) !== 0)
+                || !is_string($contentType)
+            ) {
+                if (is_resource($assetHandle)) {
+                    fclose($assetHandle);
+                }
                 http_response_code(404);
                 header('Content-Type: text/plain; charset=UTF-8');
                 exit('Not Found');
@@ -55,10 +74,11 @@ if (!defined('MENUMANIA_ACTIVE_RELEASE_DISPATCH')) {
 
             http_response_code(200);
             header('Content-Type: ' . $contentType);
-            header('Content-Length: ' . strlen($contents));
+            header('Content-Length: ' . $openedStat['size']);
             header('X-Content-Type-Options: nosniff');
             header('Cache-Control: no-cache');
-            echo $contents;
+            fpassthru($assetHandle);
+            fclose($assetHandle);
             exit;
         }
 
