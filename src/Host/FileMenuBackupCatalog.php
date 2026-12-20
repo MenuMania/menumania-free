@@ -155,6 +155,7 @@ final class FileMenuBackupCatalog
         if ($stream === false) {
             throw new RuntimeException('A temporary backup catalog could not be created.');
         }
+
         try {
             if (!@chmod($temporary, 0600)) {
                 throw new RuntimeException('The temporary backup catalog permissions could not be secured.');
@@ -171,9 +172,12 @@ final class FileMenuBackupCatalog
             if (!fflush($stream)) {
                 throw new RuntimeException('The backup catalog could not be flushed.');
             }
-        } finally {
+        } catch (Throwable $exception) {
             fclose($stream);
+            @unlink($temporary);
+            throw $exception;
         }
+        fclose($stream);
 
         try {
             clearstatcache(true, $path);
