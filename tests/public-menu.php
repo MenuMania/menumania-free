@@ -29,8 +29,13 @@ try {
     chmod($directory . DIRECTORY_SEPARATOR . 'admin.json', 0600);
 
     $services = new MenuServices($directory);
+    $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jg8sAAAAASUVORK5CYII=', true);
+    if (!is_string($png)) {
+        throw new RuntimeException('The PNG test fixture is invalid.');
+    }
+    $mediaReference = $services->mediaStorage()->store($png, 'image/png');
     $activeCategory = $services->management()->addCategory($menuId, 'نوشیدنی');
-    $activeItem = $services->management()->addMenuItem($menuId, $activeCategory->id(), 'چای', 45000, null, false, 'private-media-ref');
+    $activeItem = $services->management()->addMenuItem($menuId, $activeCategory->id(), 'چای', 45000, null, false, $mediaReference);
     $inactiveItem = $services->management()->addMenuItem($menuId, $activeCategory->id(), 'آیتم پنهان', 1000, null, true, null);
     $services->management()->deactivateMenuItem($menuId, $inactiveItem->id());
 
@@ -48,7 +53,7 @@ try {
     publicMenuAssertSame(1, count($document['menu']['categories'][0]['items']), 'Inactive menu items must not be exposed.');
     publicMenuAssertSame($activeItem->id(), $document['menu']['categories'][0]['items'][0]['id'], 'The active item should be exposed.');
     publicMenuAssertSame(false, $document['menu']['categories'][0]['items'][0]['available'], 'Unavailable active items should remain visible as unavailable.');
-    publicMenuAssertSame(null, $document['menu']['categories'][0]['items'][0]['imageUrl'], 'Unresolved private media must not be exposed as a URL.');
+    publicMenuAssertSame('/cafe/media?ref=' . $mediaReference, $document['menu']['categories'][0]['items'][0]['imageUrl'], 'Public media URL should preserve the installation base path.');
 } finally {
     $iterator = new RecursiveIteratorIterator(
         new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS),
