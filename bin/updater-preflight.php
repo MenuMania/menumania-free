@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use MenuMania\\Free\\Host\\UpdaterLayout;
-use MenuMania\\Free\\Install\\Installer;
+use MenuMania\Free\Host\UpdaterLayout;
+use MenuMania\Free\Install\Installer;
 
 require dirname(__DIR__) . '/bootstrap.php';
 
