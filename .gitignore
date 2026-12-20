@@ -17,6 +17,9 @@ composer.phar
 *.db
 
 # Runtime data
+/var/*
+!/var/.gitkeep
+!/var/.htaccess
 /storage/*
 !/storage/.gitkeep
 /uploads/*
