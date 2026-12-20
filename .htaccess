@@ -1,0 +1,24 @@
+Options -Indexes -MultiViews
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(?:src|tests|var|storage|uploads|logs|vendor|docs|\.git|\.github)(?:/|$) - [F,L,NC]
+    RewriteRule ^.*\.md$ - [F,L,NC]
+    RewriteCond %{ENV:REDIRECT_STATUS} ^$
+    RewriteRule ^(?:public)(?:/|$) - [F,L,NC]
+    RewriteRule ^(?:README\.md|AGENTS\.md|LICENSE|composer\.(?:json|lock)|bootstrap\.php|\.gitignore)$ - [F,L,NC]
+    RewriteRule ^assets/(.*)$ public/assets/$1 [L]
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>
+
+<FilesMatch "^(?:\.env(?:\..*)?|\.gitignore|\.gitleaks\.toml|composer\.(?:json|lock)|bootstrap\.php|.*\.(?:ini|log|sql|bak|pem|key))$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
