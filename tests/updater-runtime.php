@@ -57,19 +57,28 @@ try {
     putenv('MENUMANIA_UPDATER_PUBLIC_KEY=' . base64_encode($publicKey));
 
     $runtime = UpdaterRuntimeFactory::fromEnvironment($layout);
-    updaterRuntimeAssert($runtime->manifestVerifier() instanceof SignedPackageManifestVerifier, 'The signed manifest verifier must be wired.');
+    updaterRuntimeAssert($runtime->isReady(), 'The readiness-only runtime must report a completed dependency composition.');
+    $publicMethods = array_values(array_diff(get_class_methods($runtime), ['__construct']));
+    updaterRuntimeAssert($publicMethods === ['isReady'], 'The runtime must expose only its readiness signal, not mutation-capable dependencies.');
+
+    $reflection = new ReflectionClass($runtime);
+    $dependency = static function (string $name) use ($reflection, $runtime) {
+        $property = $reflection->getProperty($name);
+        $property->setAccessible(true);
+        return $property->getValue($runtime);
+    };
+    updaterRuntimeAssert($dependency('manifestVerifier') instanceof SignedPackageManifestVerifier, 'The signed manifest verifier must be wired privately.');
+    updaterRuntimeAssert($dependency('archiveReader') instanceof PackageArchiveReader && $dependency('archiveReader') instanceof ZipPackageArchiveReader, 'The bounded Core ZIP reader must be wired privately.');
+    updaterRuntimeAssert($dependency('archiveValidator') instanceof PackageArchiveValidator, 'The Core archive validator must be wired privately.');
+    updaterRuntimeAssert($dependency('releaseManager') instanceof ReleaseManager, 'The Core release manager must be wired privately.');
+    updaterRuntimeAssert($dependency('lock') instanceof UpdaterLock && $dependency('lock') instanceof FileUpdaterLock, 'The Core file updater lock must be wired privately.');
+    updaterRuntimeAssert($dependency('maintenanceGate') instanceof MaintenanceGate && $dependency('maintenanceGate') instanceof FileMaintenanceGate, 'The Core maintenance gate must be wired privately.');
+    updaterRuntimeAssert($dependency('journal') instanceof UpdaterJournal && $dependency('journal') instanceof FileUpdaterJournal, 'The Core updater journal must be wired privately.');
+
     updaterRuntimeAssert(!method_exists($runtime, 'coordinator'), 'The readiness runtime must not expose the updater coordinator.');
-    updaterRuntimeAssert($runtime->archiveReader() instanceof PackageArchiveReader, 'The Core archive reader contract must be wired.');
-    updaterRuntimeAssert($runtime->archiveReader() instanceof ZipPackageArchiveReader, 'The bounded Core ZIP reader must be selected.');
-    updaterRuntimeAssert($runtime->archiveValidator() instanceof PackageArchiveValidator, 'The Core archive validator must be wired.');
-    updaterRuntimeAssert($runtime->releaseManager() instanceof ReleaseManager, 'The Core release manager contract must be wired.');
-    updaterRuntimeAssert($runtime->lock() instanceof UpdaterLock && $runtime->lock() instanceof FileUpdaterLock, 'The Core file updater lock must be wired.');
-    updaterRuntimeAssert($runtime->maintenanceGate() instanceof MaintenanceGate && $runtime->maintenanceGate() instanceof FileMaintenanceGate, 'The Core maintenance gate must be wired.');
-    updaterRuntimeAssert($runtime->journal() instanceof UpdaterJournal && $runtime->journal() instanceof FileUpdaterJournal, 'The Core updater journal must be wired.');
-    updaterRuntimeAssert(!$runtime->lock()->isHeld(), 'Runtime construction must not acquire the updater lock.');
-    updaterRuntimeAssert($runtime->journal()->current() === null, 'Runtime construction must not create an updater journal.');
-    updaterRuntimeAssert(!$runtime->maintenanceGate()->isActive(), 'Runtime construction must not enter maintenance.');
-    updaterRuntimeAssert($runtime->releaseManager()->activeRelease() === null, 'Runtime construction must not create an active release pointer.');
+    foreach (['lock', 'journal', 'maintenanceGate', 'releaseManager', 'archiveReader', 'archiveValidator', 'manifestVerifier', 'update', 'recover'] as $forbiddenMethod) {
+        updaterRuntimeAssert(!method_exists($runtime, $forbiddenMethod), 'The runtime must not expose ' . $forbiddenMethod . '().');
+    }
 
     $control = $layout->controlDirectory();
     updaterRuntimeAssert(!file_exists($control . DIRECTORY_SEPARATOR . 'updater.lock'), 'Runtime construction must not create a lock file.');
