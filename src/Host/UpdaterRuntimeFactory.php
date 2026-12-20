@@ -22,6 +22,10 @@ final class UpdaterRuntimeFactory
 {
     public static function fromEnvironment(UpdaterLayout $layout): UpdaterRuntime
     {
+        if (!class_exists('ZipArchive')) {
+            throw new RuntimeException('The PHP ZIP extension is required for updater package validation.');
+        }
+
         $publicKey = TrustedUpdaterPublicKey::fromEnvironment();
         $clock = new SystemClock();
         $controlDirectory = $layout->controlDirectory();
