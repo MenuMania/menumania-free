@@ -7,6 +7,8 @@ use MenuMania\Free\Http\Response;
 use MenuMania\Free\Http\Router;
 use MenuMania\Free\Install\Installer;
 use MenuMania\Free\Security\LoginController;
+use MenuMania\Free\Host\MenuServices;
+use MenuMania\Free\Host\MerchantApiController;
 
 require dirname(__DIR__) . '/bootstrap.php';
 
@@ -62,6 +64,16 @@ try {
     $installer = Installer::fromEnvironment(dirname(__DIR__), __DIR__);
     $router = new Router();
     $loginController = new LoginController($installer->ensureDirectory());
+    $menuServices = null;
+    $getMenuServices = static function () use (&$menuServices, $installer): MenuServices {
+        if (!$installer->isInstalled()) {
+            throw new RuntimeException('The installation is not complete.');
+        }
+        if (!$menuServices instanceof MenuServices) {
+            $menuServices = new MenuServices($installer->ensureDirectory());
+        }
+        return $menuServices;
+    };
 
     $router->add('GET', '/', static function (Request $request) use ($installer): Response {
         $basePath = htmlspecialchars($request->basePath(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -149,6 +161,34 @@ try {
 
     $router->add('POST', '/logout', static function (Request $request) use ($loginController): Response {
         return $loginController->logout($request);
+    });
+
+    $router->add('GET', '/api/merchant/menu', static function (Request $request) use ($getMenuServices): Response {
+        try {
+            return (new MerchantApiController($getMenuServices()))->getMenu($request);
+        } catch (Throwable $exception) {
+            return new Response('Service Unavailable', 503, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        }
+    });
+
+    $router->add('POST', '/api/merchant/action', static function (Request $request) use ($getMenuServices): Response {
+        $rawBody = file_get_contents('php://input');
+        if (!is_string($rawBody) || strlen($rawBody) > 65536) {
+            return new Response('Invalid Request', 400, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        }
+        try {
+            $payload = json_decode($rawBody, true, 32, JSON_THROW_ON_ERROR);
+        } catch (JsonException $exception) {
+            return new Response('Invalid JSON', 400, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        }
+        if (!is_array($payload)) {
+            return new Response('Invalid JSON', 400, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        }
+        try {
+            return (new MerchantApiController($getMenuServices()))->mutate($request, $payload);
+        } catch (Throwable $exception) {
+            return new Response('Service Unavailable', 503, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        }
     });
 
     $router->add('GET', '/health', static function (): Response {
