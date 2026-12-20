@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- اتصال کلید عمومی trusted از پیکربندی محیط میزبان به Ed25519 verifier نسخهٔ Core و ساخت runtime فقط‌آماده‌سازی برای lock، journal، maintenance، release و ZIP؛ هیچ update یا recovery قابل اجرا/دسترسی نشده است.
+
 - افزودن front controller پایدار برای resolve نسخهٔ فعال با fail-closed، حفظ نصب زیرشاخه‌ای و ارائهٔ امن assetهای نسخه‌دار؛ اجرای update همچنان غیرفعال است.
 
 - افزودن layout خصوصی نسخه‌دار Updater و preflight فقط‌خواندنی برای بررسی قابلیت symlink/rename اتمیک؛ اجرای update همچنان غیرفعال است.
