@@ -272,9 +272,24 @@ try {
             return new Response('Invalid Upload Content', 400, ['Content-Type' => 'text/plain; charset=UTF-8']);
         }
 
+        $imageInfo = @getimagesize($upload['tmp_name']);
+        if (
+            !is_array($imageInfo)
+            || !isset($imageInfo[0], $imageInfo[1], $imageInfo['mime'])
+            || !is_int($imageInfo[0])
+            || !is_int($imageInfo[1])
+            || $imageInfo[0] < 1
+            || $imageInfo[1] < 1
+            || $imageInfo[0] > 8000
+            || $imageInfo[1] > 8000
+            || ($imageInfo[0] * $imageInfo[1]) > 40000000
+        ) {
+            return new Response('Invalid Image Dimensions', 415, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        }
+
         $detector = new finfo(FILEINFO_MIME_TYPE);
         $mediaType = $detector->file($upload['tmp_name']);
-        if (!is_string($mediaType) || !in_array($mediaType, ['image/jpeg', 'image/png', 'image/webp'], true)) {
+        if (!is_string($mediaType) || $mediaType !== $imageInfo['mime'] || !in_array($mediaType, ['image/jpeg', 'image/png', 'image/webp'], true)) {
             return new Response('Unsupported Media Type', 415, ['Content-Type' => 'text/plain; charset=UTF-8']);
         }
 
