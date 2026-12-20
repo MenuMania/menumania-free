@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use MenuMania\\Free\\Http\\Request;
-use MenuMania\\Free\\Security\\LoginController;
+use MenuMania\\Free\\Security\\AdminSession;\nuse MenuMania\\Free\\Security\\LoginController;
 
 require dirname(__DIR__) . '/bootstrap.php';
 
@@ -56,7 +56,7 @@ try {
     loginAssertSame(303, $success->status(), 'Valid credentials should redirect after login.');
     loginAssertSame('/cafe/', $success->headers()['Location'], 'Login redirect must preserve the installation base path.');
 
-    $_POST = ['csrf_token' => LoginControllerTokenForTest::current()];
+    $_POST = ['csrf_token' => AdminSession::csrfToken()];
     $logout = $controller->logout(Request::fromUri('POST', '/cafe/logout', '/cafe/index.php'));
     loginAssertSame(303, $logout->status(), 'CSRF-protected logout should redirect.');
     loginAssertSame('/cafe/login', $logout->headers()['Location'], 'Logout should return to the subdirectory login page.');
