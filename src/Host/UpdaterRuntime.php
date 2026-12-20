@@ -54,7 +54,7 @@ final class UpdaterRuntime
     /**
      * True only when the trusted, non-executable dependency graph was built.
      */
-    public function isReady(): bool
+    public function isCompositionBuilt(): bool
     {
         return true;
     }
