@@ -5,32 +5,127 @@ declare(strict_types=1);
 use MenuMania\Free\Http\Request;
 use MenuMania\Free\Http\Response;
 use MenuMania\Free\Http\Router;
+use MenuMania\Free\Install\Installer;
 
 require dirname(__DIR__) . '/bootstrap.php';
 
+$startInstallerSession = static function (string $basePath): void {
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        return;
+    }
+
+    session_name('menumania_install');
+    if (ini_set('session.use_strict_mode', '1') === false
+        || ini_set('session.use_only_cookies', '1') === false
+        || ini_set('session.use_trans_sid', '0') === false) {
+        throw new RuntimeException('Unable to apply secure session settings.');
+    }
+
+    $secure = isset($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off' && (string) $_SERVER['HTTPS'] !== '';
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path' => $basePath === '' ? '/' : $basePath,
+        'secure' => $secure,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+    if (!session_start()) {
+        throw new RuntimeException('Unable to start the installer session.');
+    }
+};
+
+$installerForm = static function (string $basePath, string $token, string $error = ''): Response {
+    $action = htmlspecialchars($basePath . '/install', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $safeToken = htmlspecialchars($token, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $errorHtml = $error === '' ? '' : '<p class="error" role="alert">' . htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</p>';
+    $html = '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8">'
+        . '<meta name="viewport" content="width=device-width, initial-scale=1">'
+        . '<title>راه‌اندازی منومانیا</title><link rel="stylesheet" href="' . htmlspecialchars($basePath . '/assets/app.css', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">'
+        . '</head><body><main class="page"><section class="welcome">'
+        . '<p class="eyebrow">MENU MANIA · SETUP</p><h1>ساخت مدیر اولیه</h1>'
+        . '<p class="description">این مرحله فقط یک بار انجام می‌شود. نام کاربری و گذرواژهٔ مدیر در مسیر خصوصی برنامه ذخیره می‌شوند.</p>'
+        . $errorHtml
+        . '<form method="post" action="' . $action . '" autocomplete="off">'
+        . '<input type="hidden" name="csrf_token" value="' . $safeToken . '">'
+        . '<label for="username">نام کاربری</label><input id="username" name="username" minlength="3" maxlength="64" pattern="[A-Za-z0-9_-]+" required autocomplete="username">'
+        . '<label for="password">گذرواژه</label><input id="password" name="password" type="password" minlength="12" maxlength="4096" required autocomplete="new-password">'
+        . '<p class="hint">حداقل ۱۲ بایت؛ از گذرواژهٔ یکتا و قوی استفاده کنید.</p>'
+        . '<button type="submit">ایجاد مدیر</button></form></section></main></body></html>';
+
+    return new Response($html);
+};
+
 try {
     $request = Request::fromGlobals();
+    $installer = Installer::fromEnvironment(dirname(__DIR__), __DIR__);
     $router = new Router();
 
-    $router->add('GET', '/', static function (Request $request): Response {
+    $router->add('GET', '/', static function (Request $request) use ($installer): Response {
         $basePath = htmlspecialchars($request->basePath(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $assetPath = $basePath . '/assets/app.css';
-        $html = '<!doctype html>'
-            . '<html lang="fa" dir="rtl">'
-            . '<head><meta charset="utf-8">'
-            . '<meta name="viewport" content="width=device-width, initial-scale=1">'
-            . '<meta name="color-scheme" content="light">'
-            . '<title>منومانیا | منوی آنلاین کافه</title>'
-            . '<link rel="stylesheet" href="' . $assetPath . '">'
-            . '</head><body><main class="page">'
-            . '<section class="welcome" aria-labelledby="page-title">'
-            . '<p class="eyebrow">MENU MANIA</p>'
-            . '<h1 id="page-title">منوی آنلاین کافه شما</h1>'
-            . '<p class="description">زیرساخت اولیه نصب آماده است. در گام‌های بعد، ذخیره‌سازی فایل‌محور و پنل مدیریت به این برنامه اضافه می‌شوند.</p>'
-            . '<span class="status">نسخهٔ پایه · در حال توسعه</span>'
+        $installed = $installer->isInstalled();
+        $message = $installed
+            ? 'مدیر اولیه ساخته شده است. پنل مدیریت در مرحلهٔ بعدی توسعه اضافه می‌شود.'
+            : 'برای آغاز نصب، مدیر اولیه را بسازید.';
+        $link = $installed ? '' : '<a class="setup-link" href="' . $basePath . '/install">شروع راه‌اندازی</a>';
+        $html = '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8">'
+            . '<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light">'
+            . '<title>منومانیا | منوی آنلاین کافه</title><link rel="stylesheet" href="' . $assetPath . '">'
+            . '</head><body><main class="page"><section class="welcome" aria-labelledby="page-title">'
+            . '<p class="eyebrow">MENU MANIA</p><h1 id="page-title">منوی آنلاین کافه شما</h1>'
+            . '<p class="description">' . htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</p>'
+            . $link . '<span class="status">نسخهٔ پایه · در حال توسعه</span>'
             . '</section></main></body></html>';
 
         return new Response($html);
+    });
+
+    $router->add('GET', '/install', static function (Request $request) use ($installer, $startInstallerSession, $installerForm): Response {
+        if ($installer->isInstalled()) {
+            return new Response('Already installed', 410, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        }
+        $startInstallerSession($request->basePath());
+        if (!isset($_SESSION['csrf_token']) || !is_string($_SESSION['csrf_token'])) {
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        }
+
+        return $installerForm($request->basePath(), $_SESSION['csrf_token']);
+    });
+
+    $router->add('POST', '/install', static function (Request $request) use ($installer, $startInstallerSession, $installerForm): Response {
+        if ($installer->isInstalled()) {
+            return new Response('Already installed', 410, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        }
+        $startInstallerSession($request->basePath());
+        $expectedToken = isset($_SESSION['csrf_token']) && is_string($_SESSION['csrf_token']) ? $_SESSION['csrf_token'] : '';
+        $providedToken = isset($_POST['csrf_token']) && is_string($_POST['csrf_token']) ? $_POST['csrf_token'] : '';
+        if ($expectedToken === '' || $providedToken === '' || !hash_equals($expectedToken, $providedToken)) {
+            return new Response('Invalid CSRF token', 403, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        }
+
+        $username = isset($_POST['username']) && is_string($_POST['username']) ? trim($_POST['username']) : '';
+        $password = isset($_POST['password']) && is_string($_POST['password']) ? $_POST['password'] : '';
+        try {
+            $created = $installer->install($username, $password);
+        } catch (InvalidArgumentException $exception) {
+            return $installerForm($request->basePath(), $expectedToken, 'نام کاربری یا گذرواژه با شرایط تعیین‌شده سازگار نیست.');
+        }
+
+        if (!$created) {
+            return new Response('Already installed', 410, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        }
+
+        $_SESSION = [];
+        session_destroy();
+        $html = '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8">'
+            . '<meta name="viewport" content="width=device-width, initial-scale=1"><title>راه‌اندازی کامل شد</title>'
+            . '<link rel="stylesheet" href="' . htmlspecialchars($request->basePath() . '/assets/app.css', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">'
+            . '</head><body><main class="page"><section class="welcome"><h1>مدیر اولیه ساخته شد</h1>'
+            . '<p class="description">راه‌اندازی اولیه با موفقیت انجام شد. رابط ورود و پنل مدیریت در مرحلهٔ بعدی توسعه اضافه می‌شوند.</p>'
+            . '<a class="setup-link" href="' . htmlspecialchars($request->basePath() . '/', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">بازگشت</a>'
+            . '</section></main></body></html>';
+
+        return new Response($html, 201);
     });
 
     $router->add('GET', '/health', static function (): Response {
