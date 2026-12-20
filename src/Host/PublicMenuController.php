@@ -25,8 +25,8 @@ final class PublicMenuController
 
         try {
             $view = $this->services->queries()->getMenu($this->services->menuId());
-            $document = MenuSnapshotSerializer::guest($view, static function (string $reference): ?string {
-                return null;
+            $document = MenuSnapshotSerializer::guest($view, static function (string $reference) use ($request): ?string {
+                return $request->basePath() . '/media?ref=' . rawurlencode($reference);
             });
 
             if ($document['menu']['active'] !== true) {
