@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use MenuMania\\Free\\Host\\MenuSnapshotSerializer;
-use MenuMania\\FreeCore\\Application\\ReadModel\\CategoryView;
-use MenuMania\\FreeCore\\Application\\ReadModel\\MenuItemView;
-use MenuMania\\FreeCore\\Application\\ReadModel\\MenuView;
+use MenuMania\Free\Host\MenuSnapshotSerializer;
+use MenuMania\FreeCore\Application\ReadModel\CategoryView;
+use MenuMania\FreeCore\Application\ReadModel\MenuItemView;
+use MenuMania\FreeCore\Application\ReadModel\MenuView;
 
 require dirname(__DIR__) . '/bootstrap.php';
 
@@ -36,4 +36,4 @@ assertHostSame('/cafe/media/media-1', $guest['menu']['categories'][0]['items'][0
 assertHostSame(null, $guest['menu']['categories'][0]['items'][1]['imageUrl'], 'Missing media must serialize as a null image URL.');
 assertHostSame(false, $guest['menu']['categories'][0]['items'][1]['available'], 'Guest snapshot must preserve unavailable state.');
 
-echo "Host serializer tests passed.\\n";
+echo "Host serializer tests passed.\n";
