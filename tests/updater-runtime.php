@@ -75,6 +75,31 @@ try {
     updaterRuntimeAssert($dependency('maintenanceGate') instanceof MaintenanceGate && $dependency('maintenanceGate') instanceof FileMaintenanceGate, 'The Core maintenance gate must be wired privately.');
     updaterRuntimeAssert($dependency('journal') instanceof UpdaterJournal && $dependency('journal') instanceof FileUpdaterJournal, 'The Core updater journal must be wired privately.');
 
+    $manifestJson = json_encode([
+        'schema_version' => 1,
+        'package_id' => 'self-host-test',
+        'source_version' => '0.1.0',
+        'target_version' => '0.1.1',
+        'min_php_version' => '8.0',
+        'files' => [[
+            'path' => 'src/Host/Example.php',
+            'size' => 0,
+            'sha256' => hash('sha256', ''),
+        ]],
+    ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+    $manifest = PackageManifest::fromJson($manifestJson);
+    $secretKey = sodium_crypto_sign_secretkey($keyPair);
+    $signature = sodium_crypto_sign_detached($manifest->canonicalBytes(), $secretKey);
+    $verifiedManifest = $dependency('manifestVerifier')->verify($manifestJson, $signature);
+    updaterRuntimeAssert($verifiedManifest->targetVersion() === '0.1.1', 'The runtime must verify a manifest with the configured trusted key.');
+    $badSignatureRejected = false;
+    try {
+        $dependency('manifestVerifier')->verify($manifestJson, str_repeat("\\0", SODIUM_CRYPTO_SIGN_BYTES));
+    } catch (UpdaterException $exception) {
+        $badSignatureRejected = true;
+    }
+    updaterRuntimeAssert($badSignatureRejected, 'The runtime must reject an invalid detached signature.');
+
     updaterRuntimeAssert(!method_exists($runtime, 'coordinator'), 'The readiness runtime must not expose the updater coordinator.');
     foreach (['lock', 'journal', 'maintenanceGate', 'releaseManager', 'archiveReader', 'archiveValidator', 'manifestVerifier', 'update', 'recover'] as $forbiddenMethod) {
         updaterRuntimeAssert(!method_exists($runtime, $forbiddenMethod), 'The runtime must not expose ' . $forbiddenMethod . '().');
