@@ -59,9 +59,9 @@ try {
     putenv('MENUMANIA_UPDATER_PUBLIC_KEY=' . base64_encode($publicKey));
 
     $runtime = UpdaterRuntimeFactory::fromEnvironment($layout);
-    updaterRuntimeAssert($runtime->isReady(), 'The readiness-only runtime must report a completed dependency composition.');
+    updaterRuntimeAssert($runtime->isCompositionBuilt(), 'The runtime must report that its dependency composition was built.');
     $publicMethods = array_values(array_diff(get_class_methods($runtime), ['__construct']));
-    updaterRuntimeAssert($publicMethods === ['isReady'], 'The runtime must expose only its readiness signal, not mutation-capable dependencies.');
+    updaterRuntimeAssert($publicMethods === ['isCompositionBuilt'], 'The runtime must expose only its composition-built signal, not mutation-capable dependencies.');
 
     $reflection = new ReflectionClass($runtime);
     $dependency = static function (string $name) use ($reflection, $runtime) {
