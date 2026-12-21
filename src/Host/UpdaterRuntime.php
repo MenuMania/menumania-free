@@ -2,24 +2,26 @@
 
 declare(strict_types=1);
 
-namespace MenuMania\Free\Host;
+namespace MenuMania\\Free\\Host;
 
-use MenuMania\FreeCore\Contract\Clock;
-use MenuMania\FreeCore\Updater\Contract\MaintenanceGate;
-use MenuMania\FreeCore\Updater\Contract\PackageArchiveReader;
-use MenuMania\FreeCore\Updater\Contract\ReleaseManager;
-use MenuMania\FreeCore\Updater\Contract\ReleaseHealthChecker;
-use MenuMania\FreeCore\Updater\Contract\UpdaterJournal;
-use MenuMania\FreeCore\Updater\Contract\UpdaterLock;
-use MenuMania\FreeCore\Updater\PackageArchiveValidator;
-use MenuMania\FreeCore\Updater\SignedPackageManifestVerifier;
+use MenuMania\\FreeCore\\Contract\\Clock;
+use MenuMania\\FreeCore\\Updater\\Contract\\DataSchemaVersionProvider;
+use MenuMania\\FreeCore\\Updater\\Contract\\MaintenanceGate;
+use MenuMania\\FreeCore\\Updater\\Contract\\PackageArchiveReader;
+use MenuMania\\FreeCore\\Updater\\Contract\\ReleaseManager;
+use MenuMania\\FreeCore\\Updater\\Contract\\ReleaseHealthChecker;
+use MenuMania\\FreeCore\\Updater\\Contract\\UpdaterJournal;
+use MenuMania\\FreeCore\\Updater\\Contract\\UpdaterLock;
+use MenuMania\\FreeCore\\Updater\\PackageArchiveValidator;
+use MenuMania\\FreeCore\\Updater\\SignedPackageManifestVerifier;
 
 /**
  * Readiness-only composition of trusted Core updater primitives.
  *
  * The dependencies stay private: this class intentionally exposes no lock,
  * journal, maintenance, release, archive, coordinator, update or recovery API.
- * Migration, backup and data-schema adapters are not ready yet.
+ * The data-schema adapter is read-only and migration/backup adapters remain
+ * unavailable, so no update or recovery operation can be constructed here.
  */
 final class UpdaterRuntime
 {
@@ -31,6 +33,7 @@ final class UpdaterRuntime
     private MaintenanceGate $maintenanceGate;
     private UpdaterJournal $journal;
     private ReleaseHealthChecker $healthChecker;
+    private DataSchemaVersionProvider $dataSchemaVersions;
     /** @var string[] */
     private array $allowedPathPrefixes;
     private Clock $clock;
@@ -44,6 +47,7 @@ final class UpdaterRuntime
         MaintenanceGate $maintenanceGate,
         UpdaterJournal $journal,
         ReleaseHealthChecker $healthChecker,
+        DataSchemaVersionProvider $dataSchemaVersions,
         array $allowedPathPrefixes,
         Clock $clock
     ) {
@@ -55,6 +59,7 @@ final class UpdaterRuntime
         $this->maintenanceGate = $maintenanceGate;
         $this->journal = $journal;
         $this->healthChecker = $healthChecker;
+        $this->dataSchemaVersions = $dataSchemaVersions;
         $this->allowedPathPrefixes = $allowedPathPrefixes;
         $this->clock = $clock;
     }
