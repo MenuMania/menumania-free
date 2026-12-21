@@ -5,6 +5,8 @@ declare(strict_types=1);
 use MenuMania\Free\Host\UpdaterLayout;
 use MenuMania\Free\Host\UpdaterRuntimeFactory;
 use MenuMania\Free\Host\SelfHostReleaseHealthChecker;
+use MenuMania\Free\Host\SelfHostDataSchemaVersionProvider;
+use MenuMania\FreeCore\Updater\Contract\DataSchemaVersionProvider;
 use MenuMania\FreeCore\Updater\Contract\MaintenanceGate;
 use MenuMania\FreeCore\Updater\Contract\PackageArchiveReader;
 use MenuMania\FreeCore\Updater\Contract\ReleaseManager;
