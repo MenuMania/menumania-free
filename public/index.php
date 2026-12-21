@@ -117,7 +117,7 @@ if (!defined('MENUMANIA_ACTIVE_RELEASE_DISPATCH')) {
     }
 }
 
-require dirname(__DIR__) . '/bootstrap.php';
+require_once dirname(__DIR__) . '/src/bootstrap.php';
 
 $startInstallerSession = static function (string $basePath): void {
     if (session_status() === PHP_SESSION_ACTIVE) {

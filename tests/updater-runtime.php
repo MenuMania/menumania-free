@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 use MenuMania\Free\Host\UpdaterLayout;
 use MenuMania\Free\Host\UpdaterRuntimeFactory;
+use MenuMania\Free\Host\SelfHostReleaseHealthChecker;
 use MenuMania\FreeCore\Updater\Contract\MaintenanceGate;
 use MenuMania\FreeCore\Updater\Contract\PackageArchiveReader;
 use MenuMania\FreeCore\Updater\Contract\ReleaseManager;
+use MenuMania\FreeCore\Updater\Contract\ReleaseHealthChecker;
 use MenuMania\FreeCore\Updater\Contract\UpdaterJournal;
 use MenuMania\FreeCore\Updater\Contract\UpdaterLock;
 use MenuMania\FreeCore\Updater\Infrastructure\Filesystem\FileMaintenanceGate;
@@ -76,6 +78,8 @@ try {
     updaterRuntimeAssert($dependency('lock') instanceof UpdaterLock && $dependency('lock') instanceof FileUpdaterLock, 'The Core file updater lock must be wired privately.');
     updaterRuntimeAssert($dependency('maintenanceGate') instanceof MaintenanceGate && $dependency('maintenanceGate') instanceof FileMaintenanceGate, 'The Core maintenance gate must be wired privately.');
     updaterRuntimeAssert($dependency('journal') instanceof UpdaterJournal && $dependency('journal') instanceof FileUpdaterJournal, 'The Core updater journal must be wired privately.');
+    updaterRuntimeAssert($dependency('healthChecker') instanceof ReleaseHealthChecker && $dependency('healthChecker') instanceof SelfHostReleaseHealthChecker, 'The host release health checker must be wired privately.');
+    updaterRuntimeAssert($dependency('allowedPathPrefixes') === ['public/', 'src/', 'vendor/'], 'The fixed package path allowlist must be wired privately.');
 
     $manifestJson = json_encode([
         'schema_version' => 1,
