@@ -2,13 +2,12 @@
 
 declare(strict_types=1);
 
-namespace MenuMania\\Free\\Host;
+namespace MenuMania\Free\Host;
 
 use JsonException;
-use MenuMania\\FreeCore\\Infrastructure\\Filesystem\\FileMenuRepository;
-use MenuMania\\FreeCore\\Updater\\Contract\\DataSchemaVersionProvider;
+use MenuMania\FreeCore\Infrastructure\Filesystem\FileMenuRepository;
+use MenuMania\FreeCore\Updater\Contract\DataSchemaVersionProvider;
 use RuntimeException;
-use Throwable;
 
 /**
  * Read-only schema inventory for the single menu owned by this installation.
