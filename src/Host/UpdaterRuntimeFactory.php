@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace MenuMania\\Free\\Host;
+namespace MenuMania\Free\Host;
 
 use RuntimeException;
-use MenuMania\\FreeCore\\Updater\\Infrastructure\\Filesystem\\FileMaintenanceGate;
-use MenuMania\\FreeCore\\Updater\\Infrastructure\\Filesystem\\FileUpdaterJournal;
-use MenuMania\\FreeCore\\Updater\\Infrastructure\\Filesystem\\FileUpdaterLock;
-use MenuMania\\FreeCore\\Updater\\PackageArchiveValidator;
-use MenuMania\\FreeCore\\Updater\\SignedPackageManifestVerifier;
-use MenuMania\\FreeCore\\Updater\\SodiumEd25519SignatureVerifier;
-use MenuMania\\FreeCore\\Updater\\Infrastructure\\ZipPackageArchiveReader;
+use MenuMania\FreeCore\Updater\Infrastructure\Filesystem\FileMaintenanceGate;
+use MenuMania\FreeCore\Updater\Infrastructure\Filesystem\FileUpdaterJournal;
+use MenuMania\FreeCore\Updater\Infrastructure\Filesystem\FileUpdaterLock;
+use MenuMania\FreeCore\Updater\PackageArchiveValidator;
+use MenuMania\FreeCore\Updater\SignedPackageManifestVerifier;
+use MenuMania\FreeCore\Updater\SodiumEd25519SignatureVerifier;
+use MenuMania\FreeCore\Updater\Infrastructure\ZipPackageArchiveReader;
 
 /**
  * Builds the non-executable updater runtime from the existing private layout.
