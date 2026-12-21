@@ -78,6 +78,25 @@ try {
         },
         'An undeclared resource must be rejected.'
     );
+    updaterSchemaRejects(
+        static function () use ($provider): void {
+            $provider->verifyVersions(['menu' => 0]);
+        },
+        'A non-positive expected menu schema must be rejected.'
+    );
+
+    $menuPath = $menus . DIRECTORY_SEPARATOR . hash('sha256', $menuId) . '.json';
+    $stored = json_decode((string) file_get_contents($menuPath), true, 512, JSON_THROW_ON_ERROR);
+    unset($stored['revision']);
+    $stored['schema_version'] = 1;
+    $legacyContents = json_encode($stored, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+    file_put_contents($menuPath, $legacyContents);
+    chmod($menuPath, 0600);
+    updaterSchemaAssert(
+        $provider->currentVersions() === ['menu' => 1],
+        'The legacy Core menu envelope schema must remain readable.'
+    );
+    $provider->verifyVersions(['menu' => 1]);
 
     $identity = hash('sha256', $menuId);
     $lockPath = $menus . DIRECTORY_SEPARATOR . $identity . '.lock';
