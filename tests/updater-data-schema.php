@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use MenuMania\\Free\\Host\\SelfHostDataSchemaVersionProvider;
-use MenuMania\\FreeCore\\Domain\\Menu;
-use MenuMania\\FreeCore\\Infrastructure\\Filesystem\\FileMenuRepository;
+use MenuMania\Free\Host\SelfHostDataSchemaVersionProvider;
+use MenuMania\FreeCore\Domain\Menu;
+use MenuMania\FreeCore\Infrastructure\Filesystem\FileMenuRepository;
 
 require dirname(__DIR__) . '/bootstrap.php';
 
