@@ -34,6 +34,7 @@ final class UpdaterRuntime
     private UpdaterJournal $journal;
     private ReleaseHealthChecker $healthChecker;
     private DataSchemaVersionProvider $dataSchemaVersions;
+    private DataSchemaVersionProvider $dataSchemaVersions;
     /** @var string[] */
     private array $allowedPathPrefixes;
     private Clock $clock;
