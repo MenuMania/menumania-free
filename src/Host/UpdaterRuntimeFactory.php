@@ -45,6 +45,7 @@ final class UpdaterRuntimeFactory
             new FileMaintenanceGate($controlDirectory, $clock, $quiescence),
             new FileUpdaterJournal($controlDirectory),
             new SelfHostReleaseHealthChecker(),
+            new SelfHostDataSchemaVersionProvider($layout->dataDirectory()),
             UpdaterPackagePathPolicy::allowedPathPrefixes(),
             $clock
         );

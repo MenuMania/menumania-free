@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- افزودن `SelfHostDataSchemaVersionProvider` فقط‌خواندنی برای inventory نسخهٔ schema منوی نصب‌شده؛ خواندن با قفل shared Core و اعتبارسنجی aggregate، با ردکردن resource/نسخه/فایل ناامن. اتصال فقط خصوصی به runtime انجام شده و هیچ migration، backup/restore یا مسیر update/recovery فعال نشده است.
+
 - افزودن allowlist ثابت package برای مسیرهای `public/`، `src/` و `vendor/`، انتقال bootstrap مشترک به `src/bootstrap.php` و health checker فقط‌خواندنی برای بررسی نسخه و فایل‌های ضروری release؛ هیچ Coordinator یا مسیر update/recovery فعال نشده است.
 
 - اتصال کلید عمومی trusted از پیکربندی محیط میزبان به Ed25519 verifier نسخهٔ Core و ساخت runtime فقط‌آماده‌سازی برای lock، journal، maintenance، release و ZIP؛ هیچ update یا recovery قابل اجرا/دسترسی نشده است.

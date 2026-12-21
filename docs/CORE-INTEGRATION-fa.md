@@ -22,7 +22,7 @@
 5. **Media ingress/delivery:** آپلود JPEG/PNG/WebP با MIME واقعی، محدودیت حجم/ابعاد، ذخیرهٔ خصوصی و ارائه فقط برای رسانهٔ ارجاع‌شده به آیتم فعال پیاده‌سازی شده است.
 6. **Retention scheduler:** دستور CLI اجرای MediaRetentionCleanup آماده است؛ پیکربندی cron روزانه توسط میزبان هنوز باقی است.
 7. **Maintenance enforcement:** Maintenance Gate نسخهٔ Core روی همهٔ writeهای HTTP enforce می‌شود؛ قفل shared/exclusive درخواست‌ها و updater به یک فایل مشترک متصل است. هر writer خارج از مسیر HTTP باید همان قفل را رعایت کند.
-8. **Operations:** اتصال backup/restore منوی جاری به Core پیاده‌سازی شده است؛ layout نسخه‌دار، preflight و bootstrap پایدار نیز آماده‌اند. runtime factory اکنون trust key را به Ed25519 verifier و primitiveهای فایل‌محور Core متصل می‌کند؛ adapterهای واقعی migration/backup/schema/health و policy نهایی allowlist هنوز باقی‌اند. اجرای update/recovery همچنان غیرفعال است.
+8. **Operations:** اتصال backup/restore منوی جاری به Core پیاده‌سازی شده است؛ layout نسخه‌دار، preflight و bootstrap پایدار نیز آماده‌اند. runtime factory اکنون trust key را به Ed25519 verifier و primitiveهای فایل‌محور Core متصل می‌کند؛ adapter اجرایی migration و backup/restore ویژهٔ Updater هنوز باقی‌اند؛ provider فقط‌خواندنی نسخهٔ schema منوی جاری اکنون به runtime متصل است. اجرای update/recovery همچنان غیرفعال است.
 
 ## ذخیره‌سازی فایل‌محور
 
@@ -68,11 +68,12 @@ OTP provider، tenant provisioning/isolation اجرایی، جواز و بررس
 - `UpdaterPackagePathPolicy` allowlist ثابت Core را فقط به `public/`، `src/` و `vendor/` محدود می‌کند؛ package نمی‌تواند فایل ریشه، config، داده، media، backup، log یا updater-control را جایگزین کند. چون Core v0.1.0 فقط directory-prefix می‌پذیرد، bootstrap اجرایی در `src/bootstrap.php` قرار گرفته و `bootstrap.php` ریشه wrapper نصب flat باقی مانده است.
 - `SelfHostReleaseHealthChecker` نسخهٔ مسیر release، private release directory و فایل‌های ضروری `public/index.php`، `src/bootstrap.php` و `vendor/autoload.php` و host entry classes را فقط از نظر ساختاری بررسی می‌کند؛ هیچ PHP package را اجرا یا دادهٔ پایدار را لمس نمی‌کند.
 - `UpdaterRuntimeFactory` verifier امضای Core، ZIP snapshot reader با دایرکتوری خصوصی `updater-control`، archive validator، `FileReleaseManager`، `FileUpdaterLock`، `FileUpdaterJournal` و `FileMaintenanceGate` را ترکیب می‌کند و health checker/allowlist را نیز به‌صورت خصوصی نگه می‌دارد. ساخت runtime هیچ lock، journal، marker، package snapshot یا active pointer ایجاد/تغییر نمی‌دهد.
-- این runtime عمداً `UpdaterCoordinator` را ارائه نمی‌کند؛ adapterهای واقعی backup/restore، data-schema و migration هنوز آماده نیستند، بنابراین update/recovery نباید قابل فراخوانی باشد.
+- `SelfHostDataSchemaVersionProvider` فقط resource منوی نصب‌شده را می‌شناسد و نسخهٔ envelope پشتیبانی‌شدهٔ Core (۱ یا ۲) را با قفل shared همان منو و اعتبارسنجی aggregate توسط Core می‌خواند؛ resource ناشناخته، فایل ناامن/خراب یا نسخهٔ ناسازگار fail-closed است. این adapter هیچ داده‌ای را تغییر نمی‌دهد.
+- این runtime عمداً `UpdaterCoordinator` را ارائه نمی‌کند؛ adapter اجرایی migration و backup/restore برای Updater هنوز آماده نیستند، بنابراین update/recovery نباید قابل فراخوانی باشد.
 
 ### محدودیت‌های باقی‌مانده
 - زمان‌بندی واقعی روزانه برای MediaRetentionCleanup هنوز باید توسط cron میزبان تنظیم شود.
-- adapterهای واقعی migration/backup/schema و اتصال کنترل‌شدهٔ Coordinator هنوز باقی‌اند؛ update/recovery در دسترس نیست.
+- adapterهای اجرایی migration و backup/restore برای Updater و اتصال کنترل‌شدهٔ Coordinator هنوز باقی‌اند؛ inventory schema فقط‌خواندنی منوی جاری اضافه شده و update/recovery در دسترس نیست.
 - build artifact و تست CI، تست دستی روی هاست واقعی یا مجوز انتشار محسوب نمی‌شوند.
 
 ### رسانه و retention — وضعیت فعلی
