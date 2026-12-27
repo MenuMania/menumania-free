@@ -12,6 +12,7 @@ use MenuMania\Free\Host\MenuServices;
 use MenuMania\Free\Host\MerchantApiController;
 use MenuMania\Free\Host\PublicMenuController;
 use MenuMania\Free\Host\MediaUploadController;
+use MenuMania\Free\Host\ImageCompressor;
 use MenuMania\Free\Host\PublicMediaController;
 use MenuMania\Free\Host\MenuBackupController;
 use MenuMania\Free\Host\MaintenanceRuntime;
@@ -158,7 +159,7 @@ $installerForm = static function (string $basePath, string $token, string $error
         . $errorHtml
         . '<form method="post" action="' . $action . '" autocomplete="off">'
         . '<input type="hidden" name="csrf_token" value="' . $safeToken . '">'
-        . '<label for="username">نام کاربری</label><input id="username" name="username" minlength="3" maxlength="64" pattern="[A-Za-z0-9_-]+" required autocomplete="username">'
+        . '<label for="username">نام کاربری</label><input id="username" name="username" minlength="3" maxlength="64" pattern="[A-Za-z0-9_\\-]+" required autocomplete="username">'
         . '<label for="password">گذرواژه</label><input id="password" name="password" type="password" minlength="12" maxlength="4096" required autocomplete="new-password">'
         . '<p class="hint">حداقل ۱۲ بایت؛ از گذرواژهٔ یکتا و قوی استفاده کنید.</p>'
         . '<button type="submit">ایجاد مدیر</button></form></section></main></body></html>';
@@ -387,7 +388,7 @@ try {
             || $imageInfo[1] < 1
             || $imageInfo[0] > 8000
             || $imageInfo[1] > 8000
-            || ($imageInfo[0] * $imageInfo[1]) > 40000000
+            || ($imageInfo[0] * $imageInfo[1]) > 25000000
         ) {
             return new Response('Invalid Image Dimensions', 415, ['Content-Type' => 'text/plain; charset=UTF-8']);
         }
@@ -399,7 +400,13 @@ try {
         }
 
         try {
-            return (new MediaUploadController($getMenuServices()))->store($request, $contents, $mediaType);
+            $compressed = ImageCompressor::compress($contents, $mediaType);
+        } catch (Throwable $exception) {
+            return new Response('Image Could Not Be Processed', 422, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        }
+
+        try {
+            return (new MediaUploadController($getMenuServices()))->store($request, $compressed[0], $compressed[1]);
         } catch (Throwable $exception) {
             return new Response('Service Unavailable', 503, ['Content-Type' => 'text/plain; charset=UTF-8']);
         }

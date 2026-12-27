@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- رفع خطای 503 در نصب تازه (پوشهٔ `var` با دسترسی 755 از Git).
+- رفع نبود استایل دکمه‌های پنل و روی‌هم‌افتادن کادرهای میزبان.
+- فشرده‌سازی عکس آپلودی (حداکثر ۸۰۰ پیکسل و حدود ۸۰ کیلوبایت) و حذف EXIF؛ نیازمند افزونهٔ GD در PHP.
+
 - افزودن `SelfHostDataSchemaVersionProvider` فقط‌خواندنی برای inventory نسخهٔ schema منوی نصب‌شده؛ خواندن با قفل shared Core و اعتبارسنجی aggregate، با ردکردن resource/نسخه/فایل ناامن. اتصال فقط خصوصی به runtime انجام شده و هیچ migration، backup/restore یا مسیر update/recovery فعال نشده است.
 
 - افزودن allowlist ثابت package برای مسیرهای `public/`، `src/` و `vendor/`، انتقال bootstrap مشترک به `src/bootstrap.php` و health checker فقط‌خواندنی برای بررسی نسخه و فایل‌های ضروری release؛ هیچ Coordinator یا مسیر update/recovery فعال نشده است.

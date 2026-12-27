@@ -1,9 +1,7 @@
 .host-media-upload {
-  position: fixed;
-  inset-block-end: 1rem;
-  inset-inline-start: 1rem;
-  z-index: 25;
-  width: min(22rem, calc(100vw - 2rem));
+  width: min(40rem, calc(100% - 2rem));
+  margin: 1rem auto;
+  box-sizing: border-box;
   padding: .8rem 1rem;
   border: 1px solid #d9dce2;
   border-radius: .9rem;
@@ -47,10 +45,9 @@
   overflow-wrap: anywhere;
 }
 .host-logout {
-  position: fixed;
-  inset-block-start: 1rem;
-  inset-inline-end: 1rem;
-  z-index: 20;
+  display: flex;
+  justify-content: center;
+  padding-bottom: 1.5rem;
 }
 .host-logout button {
   border: 1px solid #d9dce2;
@@ -63,13 +60,9 @@
 }
 
 .host-backups {
-  position: fixed;
-  inset-block-end: 1rem;
-  inset-inline-end: 1rem;
-  z-index: 24;
-  width: min(24rem, calc(100vw - 2rem));
-  max-height: min(70vh, 34rem);
-  overflow: auto;
+  width: min(40rem, calc(100% - 2rem));
+  margin: 1rem auto;
+  box-sizing: border-box;
   padding: .8rem 1rem;
   border: 1px solid #d9dce2;
   border-radius: .9rem;
