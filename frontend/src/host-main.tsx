@@ -4,6 +4,7 @@ import App from "../../vendor/menumania/free-core/frontend/src/App";
 import GuestMenu from "../../vendor/menumania/free-core/frontend/src/guest-menu/GuestMenu";
 import { merchantAdapter } from "./host-adapter";
 import "../../vendor/menumania/free-core/frontend/src/styles.css";
+import "../node_modules/glisse/dist/styles.css";
 import "./host.css";
 
 const basePath = document.querySelector<HTMLMetaElement>('meta[name="menumania-base-path"]')?.content ?? "";

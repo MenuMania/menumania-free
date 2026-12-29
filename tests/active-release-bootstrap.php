@@ -94,6 +94,12 @@ try {
     $releaseLoader->unregister();
     $composerLoader->setPsr4('MenuMania\\Free\\', $rootHostPaths);
 
+    mkdir($root . '/fresh-var', 0755);
+    chmod($root . '/fresh-var', 0755);
+    activeReleaseAssert(
+        ActiveReleaseBootstrap::resolve($root . '/fresh-var', $public) === null,
+        'A freshly cloned data directory must not block the installation.'
+    );
     activeReleaseAssert(
         ActiveReleaseBootstrap::resolve($data, $public) === null,
         'A legacy installation without updater directories must keep its flat entrypoint.'

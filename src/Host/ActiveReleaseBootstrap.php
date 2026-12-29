@@ -62,16 +62,24 @@ final class ActiveReleaseBootstrap
             return null;
         }
 
+        $real = realpath($dataDirectory);
+        if ($real !== false && (self::isWithin($real, $public) || self::isWithin($public, $real))) {
+            throw new RuntimeException('Updater state must remain separate from the public web root.');
+        }
+
+        // A fresh clone has no updater state, and Git cannot store the 0700 mode.
+        // Nothing is resolved from the data directory then; the installer tightens it.
+        clearstatcache(true, $dataDirectory . DIRECTORY_SEPARATOR . 'updater');
+        if (@lstat($dataDirectory . DIRECTORY_SEPARATOR . 'updater') === false) {
+            return null;
+        }
+
         $data = self::assertDirectory($dataDirectory, null, true);
         if (self::isWithin($data, $public) || self::isWithin($public, $data)) {
             throw new RuntimeException('Updater state must remain separate from the public web root.');
         }
 
         $updaterPath = $data . DIRECTORY_SEPARATOR . 'updater';
-        clearstatcache(true, $updaterPath);
-        if (@lstat($updaterPath) === false) {
-            return null;
-        }
         $updater = self::assertDirectory($updaterPath, $data, true);
         $releases = self::assertDirectory($updater . DIRECTORY_SEPARATOR . 'releases', $updater, true);
         $staging = self::assertDirectory($updater . DIRECTORY_SEPARATOR . 'staging', $updater, true);
